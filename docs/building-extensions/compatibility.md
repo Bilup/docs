@@ -84,7 +84,9 @@ Extension metadata: `name`, `docsURI`, `color1`/`color2`/`color3`, `menuIconURI`
 Per block and argument:
 
 - `text`, as long as it still contains the same arguments (reordering them is fine)
+- `func`, if you want to rename the method without touching the `opcode`. Keep `opcode` unchanged and point `func` at the new method name.
 - `disableMonitor` (turning it on hides the checkbox but keeps existing monitors)
+- `blockShape` (the reporter's outline) and `branchIconURI` (the icon on a loop block)
 - `hideFromPalette`
 - `filter` (adding one hides the block from the palette but keeps existing copies)
 - `defaultValue`

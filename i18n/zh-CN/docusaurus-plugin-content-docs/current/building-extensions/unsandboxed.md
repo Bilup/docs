@@ -5,25 +5,24 @@ sidebar_position: 6
 
 # 非沙箱扩展
 
-非沙箱扩展作为主页面中的普通 `<script>` 标签运行，而不是在沙箱中。这让它们可以访问 Bilup 的内部，以及一组相应的责任。
+非沙箱扩展以普通的 `<script>` 标签在主页面里运行，而不是在沙箱里。这给了它们访问 Bilup 内部的能力，也带来了一整套对应的责任。
 
-## 扩展何时以非沙箱方式运行
+## 扩展什么时候以非沙箱方式运行
 
-Bilup 决定如何加载每个扩展：
+Bilup 会自己决定每个扩展怎么加载：
 
-- **从文件或粘贴的代码加载**：自定义扩展对话框有一个"不进入沙箱运行扩展"复选框。由您选择。
-- **从 URL 加载**：只有当 URL 恰好以下面一个受信任前缀开头时，它才自动以非沙箱方式运行：
+- **从文件或粘贴的代码加载**：自定义扩展对话框里有一个“不使用沙箱运行扩展”（Run extension without sandbox）复选框。由你决定。
+- **通过 URL 加载**：只有当 URL 以编辑器信任列表（`scratch-gui/src/lib/trusted-extension.js`）里的某个前缀开头时，它才会自动以非沙箱方式运行。你能用的前缀有：
   - `https://extensions.bilup.org/`
-  - `https://extensions.turbowarp.org/`
   - `http://localhost:8000/`
 
-  任何其他 URL 都以沙箱方式加载，除非用户手动选择信任它。无法强制任意 URL 以非沙箱方式加载，这是故意的，为了保护用户免受恶意扩展的侵害。
+  这个列表里还有几个第三方扩展库主机。任何其他 URL 都会以沙箱方式加载。当有人打开的项目里带有一个不受信任的扩展时，**扩展安全**对话框会提供一个“给予完全访问权限”（Give it full access）复选框，所以用户仍然可以主动选择信任；而你自己添加的扩展总是被标记为自定义，因此总是会先询问，即使它放在扩展库的地址上。
 
-由于您不控制那两个画廊域名，开发期间您从 `http://localhost:8000/` 提供扩展。将您的[本地服务器](/building-extensions/introduction)指向 8000 端口。它必须恰好是 8000 端口上的 `localhost`；`127.0.0.1` 和 `0.0.0.0` 不会被视为受信任。
+由于你无法控制扩展库的域名，开发时就通过 `http://localhost:8000/` 来提供你的扩展。把你的[本地服务器](/building-extensions/introduction)指向端口 8000。必须是端口 `8000` 上的 `localhost`，一字不差；`127.0.0.1` 和 `0.0.0.0` 不会被当作受信任。
 
 ## 模板
 
-语法与沙箱扩展几乎相同，包裹在[立即调用函数表达式（IIFE）](https://developer.mozilla.org/zh-CN/docs/Glossary/IIFE)中并使用严格模式：
+语法和沙箱扩展几乎一样，只是包在一个[立即执行函数表达式（IIFE）](https://developer.mozilla.org/en-US/docs/Glossary/IIFE)里并开启严格模式：
 
 ```js
 (function(Scratch) {
@@ -37,11 +36,11 @@ Bilup 决定如何加载每个扩展：
 })(Scratch);
 ```
 
-IIFE 防止非沙箱扩展相互干扰。因为它们共享一个页面，两个都声明全局 `vm` 或 `helper` 的扩展会冲突。将一切包裹在带 `'use strict'` 的函数中可以让您的变量保持私有，并给每个扩展自己的 `Scratch` 副本。
+IIFE 能防止非沙箱扩展互相覆盖。因为它们共享同一个页面，两个都声明了全局 `vm` 或 `helper` 的扩展会撞车。把所有东西包在一个带 `'use strict'` 的函数里，可以让你的变量保持私有，并让每个扩展都有自己的 `Scratch` 副本。
 
-您的扩展定义的**每个**变量、函数和类都必须位于 IIFE 内部。这个模板也是向后兼容的：只要不使用任何仅非沙箱的功能，同样的代码在沙箱加载时仍然有效。
+你的扩展定义的**每一个**变量、函数和类都必须活在这个 IIFE 里面。这个模板也是向后兼容的：只要它没用到非沙箱独有的特性，同一份代码以沙箱方式加载时照样能用。
 
-这里有一个完整的非沙箱 hello world（[下载](/example-extensions/unsandboxed/hello-world-unsandboxed.js)）：
+下面是一个完整的非沙箱 hello world（[下载](/example-extensions/unsandboxed/hello-world-unsandboxed.js)）：
 
 ```js
 (function(Scratch) {
@@ -69,17 +68,17 @@ IIFE 防止非沙箱扩展相互干扰。因为它们共享一个页面，两个
 })(Scratch);
 ```
 
-在 `http://localhost:8000/hello-world-unsandboxed.js` 提供它并加载那个确切 URL。把它的积木放进一个将它加入列表的 `重复执行 (30)` 中；它会立即运行，而沙箱版本至少要花一秒。
+把它放在 `http://localhost:8000/hello-world-unsandboxed.js` 上提供，并加载这个确切的 URL。把它的积木放进一个把它加进列表的 `repeat (30)` 里；它会瞬间跑完，而沙箱版本至少要花一秒。
 
-## 新责任
+## 新的责任
 
-非沙箱代码与用户的项目在同一页面上运行，因此一个错误可能造成真正的损害：
+非沙箱代码和用户的项目运行在同一个页面里，所以一个失误可能造成真实的伤害：
 
-- **积木绝不能抛出异常。** 抛出的错误可能破坏运行该积木的脚本。
-- **报告和布尔积木必须返回有效值**（字符串、数字或布尔值）。返回 `undefined` 可能以令人困惑的方式破坏脚本。
-- **积木绝不能陷入无限循环。** 挂起的沙箱扩展通常只是停滞自身；非沙箱的会冻结整个页面，这可能导致**数据丢失**。
+- **积木不能抛错。** 抛出的错误可能打断运行这个积木的脚本。
+- **报告积木和布尔积木必须返回合法的值**（字符串、数字或布尔值）。返回 `undefined` 可能以莫名其妙的方式弄坏脚本。
+- **积木不能卡进无限循环。** 沙箱扩展挂了通常只是自己停住；非沙箱的会冻住整个页面，这可能导致**数据丢失**。
 
-如果您的扩展确实需要非沙箱模式，请响亮且尽早地失败：
+如果你的扩展确实需要非沙箱模式，就大声地、尽早地失败：
 
 ```js
 if (!Scratch.extensions.unsandboxed) {
@@ -89,29 +88,29 @@ if (!Scratch.extensions.unsandboxed) {
 
 ## 访问 Bilup 内部
 
-头条功能是 `Scratch.vm`，实际的 VM 对象：
+最核心的特性是 `Scratch.vm`，也就是真正的 VM 对象：
 
 ```js
 const vm = Scratch.vm;
 ```
 
-从那里可以访问很多东西。记住每个声明都放在 IIFE 内部：
+从这里能够到的东西很多。记住所有声明都要放进 IIFE 里：
 
 ```js
-// 好
+// GOOD
 (function(Scratch) {
   const vm = Scratch.vm;
   // ...
 }(Scratch));
 
-// 坏：泄漏一个全局
+// BAD: leaks a global
 const vm = Scratch.vm;
 (function(Scratch) { /* ... */ }(Scratch));
 ```
 
-您的开发者控制台是最好的探索方式：扩展加载后，您可以在那里检查 `Scratch` 和 `vm`。[scratch-vm 源码](/contributing/project-structure)是存在什么的参考。
+开发者控制台是探索的最佳方式：扩展加载之后，你可以在那里查看 `Scratch` 和 `vm`。[scratch-vm 源码](/contributing/project-structure)是查有什么可用的参考资料。
 
-这里有一个通过 VM 切换涡轮模式的扩展（[下载](/example-extensions/unsandboxed/turbo-mode.js)）：
+下面这个扩展通过 VM 切换加速模式（[下载](/example-extensions/unsandboxed/turbo-mode.js)）：
 
 ```js
 (function(Scratch) {
@@ -152,7 +151,7 @@ const vm = Scratch.vm;
 
 ## 积木工具对象
 
-沙箱积木只接收它的参数；它甚至不知道是哪个角色运行了它。非沙箱积木获得**第二个**参数，习惯上叫 `util`，即 BlockUtility。`util.target` 是运行积木的实际角色（目标）（[下载](/example-extensions/unsandboxed/block-utility-examples.js)）：
+沙箱积木只收到它的参数；它连是哪个角色运行了它都不知道。非沙箱积木会多收一个**第二个**参数，习惯上叫 `util`，也就是 BlockUtility。`util.target` 是运行这个积木的那个角色（目标）（[下载](/example-extensions/unsandboxed/block-utility-examples.js)）：
 
 ```js
 getSpriteName(args, util) {
@@ -164,24 +163,24 @@ doesVariableExist(args, util) {
 }
 ```
 
-::::warning
-每个角色、脚本和积木共享**一个** `util` 对象。Bilup 不是每次调用分配新的，而是更新共享对象的属性。因此 `util` 只在积木运行的准确时刻有效。稍后读取它（在 `setTimeout`、Promise 回调、事件处理器内部）会得到错误的目标。请先把您需要的保存到局部变量中：
+:::warning
+每个角色、脚本和积木都共享**同一个** `util` 对象。Bilup 不会每次调用都新建一个，而是更新这个共享对象的属性。所以 `util` 只在积木运行的那一刻有效。之后再读它（在 `setTimeout`、Promise 回调或事件处理器里）拿到的会是错误的目标。先把需要的东西存进局部变量：
 
 ```js
-// 不可靠：util.target 可能已更改
+// UNRELIABLE: util.target may have changed
 myBlock(args, util) {
   setTimeout(() => alert(util.target.getName()), 1000);
 }
 
-// 可靠：立即捕获目标
+// RELIABLE: capture the target now
 myBlock(args, util) {
   const target = util.target;
   setTimeout(() => alert(target.getName()), 1000);
 }
 ```
-::::
+:::
 
-一个常见习惯是在 IIFE 顶部为频繁使用的对象起别名：
+一个常见的习惯是在 IIFE 顶部给常用的对象起别名：
 
 ```js
 const vm = Scratch.vm;
@@ -191,24 +190,24 @@ const Cast = Scratch.Cast;
 
 ## 需要权限的 API
 
-沙箱扩展被隔离，因此它可以自由使用 `fetch` 和类似的。非沙箱扩展以页面的全部权力运行，因此它在接触网络、打开窗口或重定向前必须请求权限。这让用户掌握其隐私的控制权。这些权限检查还阻止项目偷偷带入任意 JavaScript（例如 `javascript:` 重定向 URL）。
+沙箱扩展被墙隔开，所以它可以随便用 `fetch` 之类的东西。非沙箱扩展拥有页面的全部能力，所以在联网、开窗口或跳转之前必须先请求权限。这让用户能控制自己的隐私。这些权限检查也能阻止项目夹带任意 JavaScript（比如一个 `javascript:` 跳转 URL）。
 
-对某些知名静态主机的请求可能会自动批准；其他的会提示用户。不要假设任何一种方式。您的代码必须处理用户说不的情况，就像在没有互联网连接时那样行为。
+发往某些知名静态主机的请求可能会被自动批准；其他的会询问用户。不要假定是哪种情况。你的代码必须处理用户说不的情况，表现得就像没有网络连接一样。
 
 ### 网络：fetch、WebSocket、图片、音频
 
-使用 `Scratch.fetch(url)` 而不是 `fetch(url)`。对于其他接触网络的 API，将它们放在 `await Scratch.canFetch(url)` 后面：
+用 `Scratch.fetch(url)` 而不是 `fetch(url)`。对于其他碰网络的 API，用 `await Scratch.canFetch(url)` 把它们挡住：
 
 ```js
-// 而不是 fetch(url)：
+// Instead of fetch(url):
 const response = await Scratch.fetch(url);
 
-// WebSocket：
+// WebSocket:
 if (await Scratch.canFetch(url)) {
   const ws = new WebSocket(url);
 }
 
-// 图片 / 音频：
+// Image / Audio:
 if (await Scratch.canFetch(src)) {
   const image = new Image();
   image.src = src;
@@ -217,28 +216,36 @@ if (await Scratch.canFetch(src)) {
 
 ### 打开标签页或窗口
 
-使用 `Scratch.openWindow(url)` 而不是 `window.open(url)`。它总是在新标签页或窗口中打开。如果您必须自己调用 `window.open`，请将它放在 `await Scratch.canOpenWindow(url)` 后面：
+用 `Scratch.openWindow(url)` 而不是 `window.open(url)`。它总是在新标签页或新窗口里打开。如果你必须自己调 `window.open`，就用 `await Scratch.canOpenWindow(url)` 挡住它：
 
 ```js
 const win = await Scratch.openWindow(url);
-// 带特性：
+// with features:
 const win = await Scratch.openWindow(url, 'width=400,height=400');
 ```
 
-### 重定向页面
+### 跳转页面
 
-使用 `Scratch.redirect(url)` 而不是 `location.href = url`，或放在 `await Scratch.canRedirect(url)` 后面。
+用 `Scratch.redirect(url)` 而不是 `location.href = url`，或者用 `await Scratch.canRedirect(url)` 挡住它。
 
-设备访问存在其他权限检查：`Scratch.canRecordAudio()`、`canRecordVideo()`、`canReadClipboard()`、`canNotify()`、`canGeolocate()`、`canEmbed()`、`canDownload()`。请参阅 [Scratch API 参考](/building-extensions/apis/scratch-api)。
+### 保存文件
+
+用 `Scratch.download(url, fileName)` 而不是自己拼一个 `<a download>` 链接，或者用 `await Scratch.canDownload(url, fileName)` 挡住它。它会点击一个临时链接然后清理掉：
+
+```js
+await Scratch.download('https://example.com/data.csv', 'data.csv');
+```
+
+设备访问和嵌入还有别的权限检查：`Scratch.canRecordAudio()`、`canRecordVideo()`、`canReadClipboard()`、`canNotify()`、`canGeolocate()`、`canEmbed()`。见 [Scratch API 参考](/building-extensions/apis/scratch-api)。
 
 ## 练习
 
-先不看提示尝试这些；它教您 VM 是如何布局的。
+先不要看提示，试着自己做；这能让你学会 VM 是怎么组织的。
 
-1. 一个点击绿旗的积木。（提示：`vm.greenFlag`。）
+1. 一个能点击绿旗的积木。（提示：`vm.greenFlag`。）
 2. 一个返回角色 x 坐标的报告积木。（提示：`util.target.x`。）
-3. 一个将角色移到舞台中心的命令。（提示：`util.target.setXY(0, 0)`。）
+3. 一个把角色移到舞台中心的命令积木。（提示：`util.target.setXY(0, 0)`。）
 
 ## 下一步
 
-厌倦了硬刷新？让我们设置[一个更好的开发服务器](/building-extensions/better-development-server)。
+烦透了强制刷新？我们来搭一个[更好的开发服务器](/building-extensions/better-development-server)。

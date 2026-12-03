@@ -7,17 +7,49 @@
     "message": "Bilup Logo",
     "description": "The alt text of navbar logo"
   },
+  "item.label.Use Bilup": {
+    "message": "使用 Bilup",
+    "description": "Navbar item with label Use Bilup"
+  },
+  "item.label.Build & Extend": {
+    "message": "构建与扩展",
+    "description": "Navbar item with label Build & Extend"
+  },
+  "item.label.Contribute": {
+    "message": "参与贡献",
+    "description": "Navbar item with label Contribute"
+  },
+  "item.label.Bilup": {
+    "message": "Bilup",
+    "description": "Navbar item with label Bilup"
+  },
+  "item.label.GitHub": {
+    "message": "GitHub",
+    "description": "Navbar item with label GitHub"
+  },
   "item.label.Getting Started": {
     "message": "快速开始",
     "description": "Navbar item with label Getting Started"
   },
-  "item.label.Development": {
-    "message": "开发指南",
-    "description": "Navbar item with label Development"
+  "item.label.Using the Editor": {
+    "message": "使用编辑器",
+    "description": "Navbar item with label Using the Editor"
   },
-  "item.label.GUI Internals": {
-    "message": "GUI 内部",
-    "description": "Navbar item with label GUI Internals"
+  "item.label.Blocks Reference": {
+    "message": "积木参考",
+    "description": "Navbar item with label Blocks Reference"
+  },
+  "item.label.Extensions": {
+    "message": "扩展",
+    "description": "Navbar item with label Extensions"
+  },
+  "item.label.Advanced Features": {
+    "message": "高级功能",
+    "description": "Navbar item with label Advanced Features"
+  },
+  "item.label.Building Extensions": {
+    "message": "开发扩展",
+    "description": "Navbar item with label Building Extensions"
   },
   "item.label.Packager": {
     "message": "打包器",
@@ -27,12 +59,12 @@
     "message": "API 参考",
     "description": "Navbar item with label API Reference"
   },
-  "item.label.Bilup": {
-    "message": "Bilup",
-    "description": "Navbar item with label Bilup"
+  "item.label.Contributing": {
+    "message": "贡献指南",
+    "description": "Navbar item with label Contributing"
   },
-  "item.label.GitHub": {
-    "message": "GitHub",
-    "description": "Navbar item with label GitHub"
+  "item.label.Architecture & Internals": {
+    "message": "架构与内部实现",
+    "description": "Navbar item with label Architecture & Internals"
   }
 }

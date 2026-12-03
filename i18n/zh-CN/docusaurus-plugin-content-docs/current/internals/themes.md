@@ -6,4 +6,4 @@ sidebar_position: 9
 
 # 添加主题
 
-本页已移动。主题引擎如何工作请参阅[主题](/internals/theming)。
+本页已移动。主题引擎见[主题](/internals/theming)，用户可见的控制项见[主题](/editor/themes)。

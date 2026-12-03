@@ -5,9 +5,13 @@ sidebar_position: 2
 
 # Bilup Blocks
 
-The **Bilup Blocks** extension (internal id `tw`) adds a small set of extra input blocks that vanilla Scratch does not have. It is built in, loads instantly, and is marked as incompatible with Scratch, so projects that use it will not run on scratch.mit.edu.
+**Bilup Blocks** (internal id `tw`) is a small extension with two sensing blocks that vanilla Scratch does not have. It is bundled with the editor, so it loads instantly and works offline.
 
-Load it from **Add Extension** and choose **Bilup Blocks**.
+Load it from **Add Extension** and choose **Bilup Blocks**. The category header shows the extension name, **Bilup**.
+
+:::warning
+Bilup Blocks is marked incompatible with Scratch. A project that uses it cannot be uploaded to the Scratch website, and the blocks do not exist in Scratch.
+:::
 
 ## Blocks
 
@@ -17,28 +21,39 @@ Load it from **Add Extension** and choose **Bilup Blocks**.
 (last key pressed)
 ```
 
-A reporter that returns the most recent key the user pressed, as its key name (for example `space`, `a`, `up arrow`). Useful for menus, text entry, or letting the player rebind controls without checking every key individually.
+A reporter that returns the most recent key pressed, as a key name: `space`, `a`, `up arrow`, and so on. It reports the key itself rather than a boolean, so you can build menus, text entry, or rebindable controls without checking every key one at a time.
+
+If you need to know whether a key is held right now, use the standard sensing block `key [ ] pressed?` instead. *last key pressed* is about the event, not the current state.
 
 ### `[button]` mouse button down?
 
 ```scratch
-<(0) mouse button down?>
+<[0] mouse button down?>
 ```
 
-A boolean that reports whether a specific mouse button is currently held. The dropdown offers:
+A boolean that reports whether a particular mouse button is held. The dropdown offers three choices:
 
-- **(0) primary** (usually the left button)
-- **(1) middle** (the scroll-wheel button)
-- **(2) secondary** (usually the right button)
+| Dropdown item | Value | Usually |
+| --- | --- | --- |
+| (0) primary | `0` | Left button |
+| (1) middle | `1` | Scroll wheel click |
+| (2) secondary | `2` | Right button |
 
-The dropdown accepts a reporter, so you can compute the button number at runtime. This lets you detect right-clicks and middle-clicks, which the standard `mouse down?` block cannot distinguish.
+The input accepts a reporter as well as the dropdown, so the button number can be computed while the project runs. This is how you tell right and middle clicks apart, which the standard `mouse down?` block cannot do.
 
-## Tips
+## Using it safely
 
-- These blocks read the same keyboard and mouse state that the standard sensing blocks use, so they work everywhere in the editor and in the packager.
-- Because the extension is Scratch-incompatible, avoid it if you plan to publish the project to scratch.mit.edu. For Bilup-only projects it is safe to rely on.
+- Both blocks read the same keyboard and mouse state as the built-in sensing blocks. Nothing is sent over the network, and no permission prompt appears.
+- Because the blocks are saved with the extension ID `tw`, a project that uses them keeps working in the editor, in the desktop app, and in a packaged project.
+- Remove the extension with **Tools → Manage Extensions** if you added it by accident. Blocks that used it stop working until you add it again; see [Custom Extensions](/extensions/custom-extension#removing-an-extension) for the removal steps.
+- Keep a copy of the project before you replace these blocks with Scratch-compatible alternatives, because the replacement changes the scripts.
+
+## When to use it
+
+*last key pressed* is convenient for name entry and for "press any key" screens. The mouse button block is useful for context menus, right-click actions, and middle-click panning. If the project must run on scratch.mit.edu, do not use either one.
 
 ## See also
 
 - [Sensing blocks](/blocks/sensing)
 - [Extensions Overview](/extensions/overview)
+- [Patching](/extensions/patching)

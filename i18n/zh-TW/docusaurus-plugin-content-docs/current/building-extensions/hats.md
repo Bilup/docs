@@ -1,21 +1,21 @@
 ---
-title: 事件和帽子
+title: 事件積木與帽子積木
 sidebar_position: 7
 ---
 
-# 事件和帽子
+# 事件積木與帽子積木
 
-事件積木和帽子積木都控制指令碼*何時*執行。它們看起來相似，但行為不同。本頁大部分內容需要[非沙箱擴充功能](/building-extensions/unsandboxed)；唯一的例外（邊緣啟用帽子）在末尾說明。
+事件積木和帽子積木都控制指令*何時*執行。它們看起來很像，但行為不同。本頁大部分內容需要[非沙箱擴充功能](/building-extensions/unsandboxed)；唯一的例外（邊緣觸發的帽子積木）在最後提到。
 
 ## 事件積木
 
-事件積木響應外部事物執行指令碼："當旗子被點選"、"當角色被點選"。積木本身從不執行；它只是標記事件發生時啟動哪些指令碼堆疊。
+事件積木回應外部的事情來執行指令，比如「當綠旗被點擊」「當角色被點擊」。積木本身從不執行；它只是標記事件發生時該啟動哪些指令堆疊。
 
-::::warning
-事件積木只在非沙箱擴充功能中受支援。
-::::
+:::warning
+事件積木只在非沙箱擴充功能裡受支援。
+:::
 
-這裡有一個"當按下空格鍵"事件積木（[下載](/example-extensions/unsandboxed/when-space-key-pressed.js)）：
+下面是一個「當空白鍵被按下」事件積木（[下載](/example-extensions/unsandboxed/when-space-key-pressed.js)）：
 
 ```js
 (function(Scratch) {
@@ -32,12 +32,12 @@ sidebar_position: 7
             blockType: Scratch.BlockType.EVENT,
             opcode: 'whenSpacePressed',
             text: 'when space key pressed',
-            isEdgeActivated: false // EVENT 積木的必需樣板
+            isEdgeActivated: false // required boilerplate for EVENT blocks
           }
         ]
       };
     }
-    // 注意：whenSpacePressed 沒有函式。事件積木從不執行程式碼。
+    // Note: whenSpacePressed has NO function. Event blocks never run code.
   }
 
   document.addEventListener('keydown', (e) => {
@@ -50,27 +50,27 @@ sidebar_position: 7
 })(Scratch);
 ```
 
-有兩件事很突出：
+有兩點需要特別注意：
 
-- `isEdgeActivated: false` 是事件積木的**必需樣板**。
-- `whenSpacePressed` 操作碼沒有方法。您不為事件積木編寫程式碼。
+- 事件積木上的 `isEdgeActivated: false` 是**必需的樣板程式碼**。
+- `whenSpacePressed` 這個 opcode 沒有對應的方法。事件積木不需要你寫程式碼。
 
-您用 `startHats` 啟動事件積木下的指令碼。有兩種形式：
+用 `startHats` 啟動事件積木下面的指令。它有兩種形式：
 
-- 當您在積木**外部**（事件處理器、計時器、回呼）時，使用 `Scratch.vm.runtime.startHats(...)`
-- 當您在**執行中的積木內部**時，使用 `util.startHats(...)`
+- 當你在積木**外面**時（事件處理常式、計時器、回呼裡），用 `Scratch.vm.runtime.startHats(...)`
+- 當你在執行中的積木**裡面**時，用 `util.startHats(...)`
 
-::::warning
-在執行中的積木內部使用 `Scratch.vm.runtime.startHats` 而不是 `util.startHats` 可能破壞指令碼執行。讓形式與您所在的位置匹配。
-::::
+:::warning
+在執行中的積木裡用 `Scratch.vm.runtime.startHats` 而不是 `util.startHats`，可能會破壞指令執行。形式要和你的位置相符。
+:::
 
-`startHats` 的第一個引數是**完整**操作碼，`擴充功能id_操作碼`。上面是 `eventexampleunsandboxed_whenSpacePressed`。它啟動專案中每個頂部積木是該操作碼的指令碼。
+`startHats` 的第一個參數是**完整**的 opcode，`extensionid_opcode`。上面那個是 `eventexampleunsandboxed_whenSpacePressed`。它會啟動專案裡所有頂部積木是這個 opcode 的指令。
 
-您在這裡使用了 `keydown` 監聽器，但任何給您回呼的東西都有效：點選、`setInterval`、`fetch` 完成等。
+這裡用的是 `keydown` 監聽器，但任何能給你回呼的東西都可以：點擊、`setInterval`、`fetch` 完成，等等。
 
-## 按選單篩選
+## 依選單篩選
 
-與其為每個鍵建一個單獨的積木，不如使用欄位選單，並將篩選器作為 `startHats` 的第二個引數傳遞（[下載](/example-extensions/unsandboxed/when-key-pressed.js)）：
+與其每個按鍵做一個單獨的積木，不如用一個欄位選單，並把篩選條件當作第二個參數傳給 `startHats`（[下載](/example-extensions/unsandboxed/when-key-pressed.js)）：
 
 ```js
 getInfo() {
@@ -90,7 +90,7 @@ getInfo() {
     ],
     menus: {
       key: {
-        acceptReporters: false, // 事件積木只支援欄位選單
+        acceptReporters: false, // event blocks only support field menus
         items: [
           { text: 'space', value: ' ' },
           'a', 'b', 'c'
@@ -109,25 +109,25 @@ document.addEventListener('keydown', (e) => {
 });
 ```
 
-事件積木選單**必須是欄位選單**（`acceptReporters: false`）；您不能向它們放入報告積木。`startHats` 的第二個引數是一個物件，其鍵是引數名，值針對選單**值**（而不是顯示文本）匹配。只有欄位全部匹配的指令碼才被啟動。
+事件積木的選單**必須是欄位選單**（`acceptReporters: false`）；不能把報告積木拖進去。`startHats` 的第二個參數是一個物件，鍵是參數名稱，值會拿來和選單的**值**（不是顯示文字）比對。只有欄位全部相符的指令才會被啟動。
 
-## 按角色篩選
+## 依角色篩選
 
-`startHats` 的第三個（最後一個）引數是一個目標。如果給定，只有該目標中的事件積木啟動。獲得目標的常見方式（[下載](/example-extensions/unsandboxed/when-key-pressed-stage.js)）：
+`startHats` 的第三個（也就是最後一個）參數是一個目標。如果給了，只有那個目標裡的事件積木會啟動。常用的取得目標的方式（[下載](/example-extensions/unsandboxed/when-key-pressed-stage.js)）：
 
-- 舞臺用 `Scratch.vm.runtime.getTargetForStage()`
-- 命名角色用 `Scratch.vm.runtime.getSpriteTargetByName('Sprite1')`
-- 完整列表用 `Scratch.vm.runtime.targets`
+- `Scratch.vm.runtime.getTargetForStage()` 取得舞臺
+- `Scratch.vm.runtime.getSpriteTargetByName('Sprite1')` 取得指定名稱的角色
+- `Scratch.vm.runtime.targets` 取得完整清單
 
-要按角色篩選但不按欄位，請將 `null` 或 `{}` 作為第二個引數傳遞。
+只想依角色篩選、不依欄位篩選時，第二個參數傳 `null` 或 `{}`。
 
-## 重啟現有執行緒
+## 重新啟動既有的執行緒
 
-預設情況下，重新觸發事件不會重啟已經執行的指令碼（因此其中的 `等待` 會繼續計數）。要改為重啟，請在積木上設定 `shouldRestartExistingThreads: true`（[下載](/example-extensions/unsandboxed/when-key-pressed-restart.js)）。這與 Scratch 的"當收到"在每次廣播時重啟的方式匹配。
+預設情況下，再次觸發事件不會重新啟動已經在跑的指令（所以它裡面的 `wait` 會繼續數下去）。要改成重新啟動，就在積木上設 `shouldRestartExistingThreads: true`（[下載](/example-extensions/unsandboxed/when-key-pressed-restart.js)）。這和 Scratch 的「當我接收到」每次廣播都重新啟動的行為一致。
 
 ## 讀取啟動的執行緒
 
-`startHats` 返回它啟動的 `Thread` 物件陣列。您可以用它來計數或監視它們（[下載](/example-extensions/unsandboxed/broadcast-5.js)）：
+`startHats` 會回傳它啟動的 `Thread` 物件陣列。你可以用它來計數或監控（[下載](/example-extensions/unsandboxed/broadcast-5.js)）：
 
 ```js
 broadcast({EVENT}, util) {
@@ -136,9 +136,9 @@ broadcast({EVENT}, util) {
 }
 ```
 
-## 基於謂詞的帽子積木
+## 謂詞式帽子積木
 
-謂詞帽子是一個更強大的事件積木。它是帶 `isEdgeActivated: false` 的 `Scratch.BlockType.HAT`。與事件積木不同，它**確實**有一個函式：在 `startHats` 執行它之後，積木的輸入被求值，函式返回 `true` 讓指令碼執行或 `false` 跳過它（解析為布林值的 Promise 也有效）（[下載](/example-extensions/unsandboxed/when.js)）：
+謂詞帽子積木是更強大的事件積木。它是 `Scratch.BlockType.HAT` 加上 `isEdgeActivated: false`。和事件積木不同，它**確實**有函式：`startHats` 跑完它之後，積木的輸入會被求值，函式回傳 `true` 就讓指令執行，回傳 `false` 就跳過（回傳一個會解析為布林值的 Promise 也可以）（[下載](/example-extensions/unsandboxed/when.js)）：
 
 ```js
 class When {
@@ -169,11 +169,11 @@ Scratch.vm.runtime.on('BEFORE_EXECUTE', () => {
 });
 ```
 
-Bilup 不會為您啟動謂詞帽子，因此您自己呼叫 `startHats`。這裡它在執行時的 `BEFORE_EXECUTE` 事件上執行，該事件在指令碼執行前每幀觸發一次，因此帽子每幀被求值。與事件積木一樣，您可以從任何獲得回呼的地方觸發它。
+Bilup 不會替你啟動謂詞帽子積木，所以要自己呼叫 `startHats`。這裡它掛在執行階段的 `BEFORE_EXECUTE` 事件上，這個事件每幀在指令執行前觸發一次，所以帽子積木每幀都會被求值。和事件積木一樣，你可以在任何能拿到回呼的地方觸發它。
 
-## 邊緣啟用帽子積木
+## 邊緣觸發的帽子積木
 
-謂詞帽子在條件*為真*時執行。邊緣啟用帽子在條件*變為*真時執行一次，就像 Scratch 的"當計時器 > 5"一樣。它是帶 `isEdgeActivated: true` 的 `Scratch.BlockType.HAT`（[下載](/example-extensions/timer-reimplementation.js)）：
+謂詞帽子積木在條件*為真*的期間一直執行。邊緣觸發的帽子積木在條件*變為*真時執行一次，像 Scratch 的「當計時器 > 5」。它是 `Scratch.BlockType.HAT` 加上 `isEdgeActivated: true`（[下載](/example-extensions/timer-reimplementation.js)）：
 
 ```js
 let startTime = Date.now();
@@ -211,18 +211,18 @@ class TimerReimplementationExample {
 Scratch.extensions.register(new TimerReimplementationExample());
 ```
 
-::::info
-邊緣啟用帽子在**任何**擴充功能中都能工作，即使是沙箱的，因為 Bilup 會在每幀開始時自動為它們呼叫 `startHats`。不要對它們使用 `shouldRestartExistingThreads: true`。
-::::
+:::info
+邊緣觸發的帽子積木在**任何**擴充功能裡都能用，沙箱擴充功能也行，因為 Bilup 會在每幀開始時自動為它們呼叫 `startHats`。不要給它們配 `shouldRestartExistingThreads: true`。
+:::
 
-積木在條件成立時返回 `true`，但指令碼只在從假到真的轉變時啟動。一旦為真，它不會再次觸發，直到條件變假然後又變真。與謂詞帽子一樣，邊緣帽子可以接受輸入並返回 Promise。
+條件成立的期間這個積木一直回傳 `true`，但指令只會在從假變成真的那一刻啟動。一旦為真，要等條件變成假、再變回真，它才會再次觸發。和謂詞帽子積木一樣，邊緣帽子積木可以帶輸入，也可以回傳 Promise。
 
 ## 練習
 
-1. 製作每 1、5 和 10 秒觸發的事件積木，然後將它們合併成一個帶選單的積木。
-2. 製作一個帶文本輸入、觸發普通 Scratch 廣播的命令。內建的"當收到"操作碼是 `event_whenbroadcastreceived`，它的引數是 `BROADCAST_OPTION`。
-3. 將其變成返回新執行緒啟動所在角色名稱的逗號分隔列表的報告積木。（提示：每個 `Thread` 都有一個 `.target`，每個目標都有 `.getName()`。）
+1. 做幾個每 1 秒、5 秒、10 秒觸發一次的事件積木，然後用一個選單把它們合成一個積木。
+2. 做一個帶文字輸入的指令積木，觸發一個普通的 Scratch 廣播。內建的「當我接收到」opcode 是 `event_whenbroadcastreceived`，它的參數是 `BROADCAST_OPTION`。
+3. 把它改成一個報告積木，回傳新執行緒啟動在哪些角色裡的角色名稱，用逗號分隔。（提示：每個 `Thread` 有 `.target`，每個目標有 `.getName()`。）
 
 ## 下一步
 
-我們涵蓋了很多 API。接下來：[如何在不斷壞現有專案的情況下更改擴充功能？](/building-extensions/compatibility)
+我們已經講了不少 API。下一步：[怎麼改擴充功能又不弄壞既有的專案？](/building-extensions/compatibility)

@@ -24,7 +24,7 @@ Stick with a [normal extension](/building-extensions/introduction) when the bloc
 
 - Compiled extensions must run [unsandboxed](/building-extensions/unsandboxed); they use `Scratch.vm.exports`, which only exists in the main page.
 - They rely on Bilup's compiler, so they run in Bilup and the [packager](/packager/overview), but not in vanilla Scratch.
-- You always provide a normal `func` fallback so the block still works when the compiler is off (for example when a monitor reads a reporter, or if a user disables the compiler).
+- You always provide a normal method as a fallback, so the block still works when the compiler is off (the **Disable Compiler** setting) or in any environment without Bilup's compiler.
 
 ## Two ways to do it
 

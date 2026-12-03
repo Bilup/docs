@@ -1,15 +1,15 @@
 ---
-title: 您的第一个编译扩展
+title: 你的第一个编译扩展
 sidebar_position: 4
 ---
 
-# 您的第一个编译扩展
+# 你的第一个编译扩展
 
-让我们用受支持的 [`compiler.register` API](/building-extensions/compiled/structure) 构建一个带两个编译报告积木 `square` 和 `power` 的小"Math Utils"扩展。
+我们来构建一个小巧的“Math Utils”扩展，用两个编译报告积木 `square` 和 `power`，基于受支持的 [`compiler.register` API](/building-extensions/compiled/structure)。
 
-## 样板
+## 样板代码
 
-编译扩展必须以非沙箱方式运行，因此从检查开始并取出您需要的部分：
+编译扩展必须以非沙箱方式运行，所以先做检查，并取出你需要的部分：
 
 ```js
 (function(Scratch) {
@@ -25,7 +25,7 @@ sidebar_position: 4
 
 ## 注册编译实现
 
-每个条目是 `type` 加一个返回 JavaScript 源的 `compile` 函数。两个报告积木都产生数字，因此它们的类型是 `T.NUMBER`：
+每个条目是 `type` 加上一个返回 JavaScript 源码的 `compile` 函数。两个报告积木都产生数字，所以它们的类型是 `T.NUMBER`：
 
 ```js
   compiler.register('mathutils', {
@@ -40,11 +40,11 @@ sidebar_position: 4
   });
 ```
 
-`input.number('NUMBER')` 展开为一个求值 `NUMBER` 输入并将其强制转换为数字的 JavaScript 表达式。`square` 周围的括号很重要：`NUMBER` 可能展开为类似 `a + b` 的东西，而 `a + b ** 2` 会在 `+` 之前应用 `**`。
+`input.number('NUMBER')` 会展开为一个 JavaScript 表达式，它会求值 `NUMBER` 输入并转换成数字。`square` 外面的括号很重要：`NUMBER` 可能展开成类似 `a + b` 的东西，而 `a + b ** 2` 会先算 `**` 再算 `+`。
 
 ## 注册带回退的积木
 
-现在是普通的扩展。`opcode` 必须与您注册的键匹配，每个积木获得一个为未编译运行产生相同结果的普通方法：
+现在是普通扩展。`opcode` 必须与你注册的键一致，并且每个积木都有一个普通方法，在未编译运行时产生相同的结果：
 
 ```js
   class MathUtils {
@@ -91,13 +91,13 @@ sidebar_position: 4
 
 ## 测试它
 
-1. 在编辑器中以非沙箱方式加载它（从 `http://localhost:8000/` 或使用"不进入沙箱运行"选项；请参阅[非沙箱扩展](/building-extensions/unsandboxed)）。
-2. 使用 `square of (5)` 并确认它报告 `25`。
-3. 给它不同类型的输入：字面量、变量和嵌套报告积木，如 `square of ((3 + 2))`。所有都应该工作，因为 `input.number` 编译输入产生的任何表达式。
-4. 检查回退：将 `square of` 报告积木作为监视器放在舞台上（点击它的复选框）。监视器以未编译方式运行，因此这锻炼了 `square(args)` 方法。值应该匹配。
+1. 在编辑器里以非沙箱方式加载它（从 `http://localhost:8000/` 加载，或使用“run without sandbox”选项；见[非沙箱扩展](/building-extensions/unsandboxed)）。
+2. 使用 `square of (5)`，确认它报告 `25`。
+3. 喂给它不同类型的输入：字面量、变量，以及像 `square of ((3 + 2))` 这样的嵌套报告积木。它们都应该正常工作，因为 `input.number` 会编译输入所产生的任何表达式。
+4. 检查回退：把 `square of` 报告积木放到舞台上作为监视器（点击它的勾选框），确认值为 `25`。监视器走的是同一个编译器，所以这只证明编译路径可用。要实际执行 `square(args)`，打开编辑器设置，启用 **Disable Compiler**，然后再次运行积木。两个结果必须一致；之后把编译器重新打开。
 
-保持回退和编译版本同步。如果它们可能不一致，项目会因编译器是否开启而表现不同，这是一个难以追踪的混乱 bug。
+让回退版本和编译版本保持同步。如果它们可能不一致，项目的行为就会随编译器是否开启而不同，那是一个很难查的 bug。
 
 ## 下一步
 
-[高级编译技巧](/building-extensions/compiled/advanced)：命令积木、可变参数输入、原始输入和接触运行时状态。
+[进阶编译技巧](/building-extensions/compiled/advanced)：命令积木、可变参数输入、原始输入，以及访问运行时状态。

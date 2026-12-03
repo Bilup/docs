@@ -3,45 +3,61 @@ title: 外觀積木
 sidebar_position: 3
 ---
 
-外觀積木更改角色（或[舞臺](/editor/stage)）顯示的內容：它的造型或背景、大小、圖形效果、圖層以及對話或思考氣泡。選中舞臺時，只顯示與背景、效果和圖層無關的積木。
+外觀積木改變角色或舞臺顯示的內容：造型、背景、大小、圖形效果、圖層和對話氣泡。選中舞臺時，只對角色有效的外觀積木（說話、顯示/隱藏、大小、圖層）會消失，因為舞臺只有一個可見造型，也沒有自己的大小。
 
-## 對話與思考氣泡
+## 說話與思考
 
-- **說 `你好!`** 顯示一個一直保留到更改或清除的對話氣泡。
-- **說 `你好!` 持續 `2` 秒** 顯示一個持續設定時間後消失的對話氣泡。
-- **思考 `嗯...`** 顯示一個一直保留的思考氣泡。
-- **思考 `嗯...` 持續 `2` 秒** 顯示一個持續設定時間的思考氣泡。
+| 積木 | 說明 |
+| --- | --- |
+| `say (Hello!)` | 顯示對話氣泡，直到被替換或清除。 |
+| `say (Hello!) for (2) seconds` | 顯示氣泡，等待，然後清除。 |
+| `think (Hmm...)` | 顯示思考氣泡，直到被替換或清除。 |
+| `think (Hmm...) for (2) seconds` | 顯示思考氣泡，等待，然後清除。 |
 
-說或思考空值會清除氣泡。
+說或思考空值會清除氣泡。氣泡在 330 個字元處被截斷。
 
-## 顯示與造型
+## 造型與背景
 
-- **顯示** / **隱藏** 讓角色可見或不可見。
-- **換成 `造型` 造型** 按名稱或編號更改造型。
-- **下一個造型** 前進到下一個造型，在末尾迴圈。
-- **造型 `編號` / `名稱`** 報告當前造型的編號或名稱。
+| 積木 | 說明 |
+| --- | --- |
+| `switch costume to (costume1)` | 接受造型名稱或編號。手動輸入 `next costume` 和 `previous costume` 這兩個字串也能用。 |
+| `next costume` | 前進一個造型，到末尾會繞回。 |
+| `switch backdrop to (backdrop1)` | 僅舞臺。選單還提供 `next backdrop`、`previous backdrop` 和 `random backdrop`。 |
+| `switch backdrop to (backdrop1) and wait` | 切換，然後等待 `when backdrop switches to` 指令碼執行完。 |
+| `next backdrop` | 前進舞臺背景。 |
+| `costume (number)` / `costume (name)` | 報告這個角色目前的造型。 |
+| `backdrop (number)` / `backdrop (name)` | 報告舞臺目前的背景。 |
+| `costumes` | 報告所有造型名稱，形式為 JSON 陣列。僅 Bilup。 |
 
-## 背景（舞臺）
+## 大小與效果
 
-- **換成 `背景` 背景** 更改舞臺背景。選單也接受 `下一個背景`、`上一個背景` 和 `隨機背景`。
-- **下一個背景** 前進到下一個背景。
-- **換成 `背景` 背景並等待** 切換背景，然後等待所有 `當背景換成` 指令碼完成。
-- **背景 `編號` / `名稱`** 報告當前背景的編號或名稱。
+| 積木 | 說明 |
+| --- | --- |
+| `change size by (10)` / `set size to (100) %` | 僅角色。 |
+| `size` | 以百分比報告大小。 |
+| `change (color) effect by (25)` / `set (color) effect to (0)` | 選單：`color`、`fisheye`、`whirl`、`pixelate`、`mosaic`、`brightness`、`ghost`。 |
+| `clear graphic effects` | 重設目標上的所有效果。 |
 
-## 大小與圖形效果
-
-- **將大小增加 `10`** / **將大小設為 `100` %** 調整或設定角色的大小。
-- **大小** 報告當前大小的百分比。
-- **將 `顏色` 效果增加 `25`** / **將 `顏色` 效果設為 `0`** 調整圖形效果。效果包括顏色、魚眼、漩渦、畫素化、馬賽克、亮度和虛像（透明度）。
-- **清除圖形特效** 將所有效果重置為零。
+`ghost` 限制在 0-100，`brightness` 限制在 -100-100；其他效果沒有限制。把 `ghost` 設為 100 會讓角色完全透明，但仍然可以點選，也仍然能碰到其他角色。
 
 ## 圖層
 
-- **移到最 `前面` / `後面`** 將角色移到最前面或最後面。
-- **前移 / 後移 `1` 層** 將角色相對其當前位置移動若干層。
+| 積木 | 說明 |
+| --- | --- |
+| `go to (front) layer` | 選單：`front`、`back`。僅角色。 |
+| `go (forward) (1) layers` | 選單：`forward`、`backward`。相對目前圖層移動。 |
+
+## 範例
+
+**造型動畫。** 一個 `forever` 迴圈裡放 `next costume` 和 `wait (0.1) seconds`，就循環出一段走路動畫。預設影格率下大約每秒十個影格。
+
+**淡出。** 先 `set (ghost) effect to (50)`，再在 `repeat (10)` 迴圈裡用 `change (ghost) effect by (5)` 配一個短等待，最後角色完全不可見。`clear graphic effects` 能讓它回來。
+
+**切換場景。** `switch backdrop to (Night) and wait` 保證背景已經就位，下一塊積木才執行，所以負責擺放角色的 `when backdrop switches to (Night)` 指令碼在指令碼繼續時已經執行完了。
 
 ## 另請參閱
 
 - [造型](/editor/costumes)
 - [舞臺](/editor/stage)
-- [事件積木](/blocks/events) 中的 `當背景換成`
+- [事件積木](/blocks/events)，用於 `when backdrop switches to`
+- [Bilup 額外積木](/blocks/bilup-extras)

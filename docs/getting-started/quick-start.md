@@ -5,46 +5,65 @@ sidebar_position: 3
 
 # Quick start
 
-This page builds a small working project from an empty editor. It takes a few minutes and assumes no prior Bilup experience. If you have never used Scratch either, the block system is the same one Scratch uses; see [Migrating from Scratch](/getting-started/migrating-from-scratch) for the concepts.
+This page builds a small working project from an empty editor. It assumes no prior Bilup experience and needs no account.
 
 ## Open the editor
 
-Go to [com.bilup.org](https://com.bilup.org/).  You do not need an account for anything on this page.
+Go to [com.bilup.org](https://com.bilup.org/) and open the editor, or go directly to [com.bilup.org/editor.html](https://com.bilup.org/editor.html). The editor starts on the **Code** tab for the selected sprite.
+
+The window has three editing tabs at the top left:
+
+- **Code** shows the block palette and the workspace.
+- **Costumes** shows the paint editor for the selected sprite. When the stage is selected, this tab is labelled **Backdrops**.
+- **Sounds** shows the sound editor.
 
 ## Add code
 
-The editor opens on the **Code** tab. The [blocks palette](/editor/blocks-palette) is on the left, grouped by category; the [workspace](/editor/workspace) where scripts go is in the middle.
+The [blocks palette](/editor/blocks-palette) is on the left, grouped by category. The [workspace](/editor/workspace) in the middle is where scripts are assembled.
 
-1. From the **Events** category, drag a `when green flag clicked` block into the workspace. This is a hat block: it starts a script when the project runs.
+1. From **Events**, drag a `when green flag clicked` block into the workspace. This hat block starts a script when the project runs.
 2. From **Looks**, drag a `say [Hello!] for (2) seconds` block and snap it under the hat.
 3. From **Motion**, drag a `move (10) steps` block underneath.
-4. From **Control**, drag a `forever` block and wrap it around the `move` block so the sprite keeps moving.
+4. From **Control**, drag a `forever` block around the `move` block so the sprite keeps moving.
 
-Blocks snap together when their notches line up. To pull a block out, drag it away; to delete one, drag it back onto the palette.
+Blocks snap together when their notches line up. To remove a block, drag it back onto the palette.
 
 ## Run it
 
-Above the [stage](/editor/stage) on the right is the green flag and the stop sign. Click the **green flag** to run your script; Sprite says hello and starts moving. Click the **stop sign** to stop. Pressing the space bar also toggles running.
+The [stage](/editor/stage) is on the right, with the run controls above it. Click the **green flag** to start the project; the sprite says hello and begins to move. Click the **stop** sign to halt every script.
 
-If the sprite walks off the edge, add an `if on edge, bounce` block from **Motion** inside the `forever` loop.
+Pause and frame-step buttons can also appear beside the green flag. They are controlled by **Show Pause Button** and **Show Frame Step Button** in [settings](/editor/settings).
 
-## Change how it looks
+If the sprite walks off the edge, add `if on edge, bounce` from **Motion** inside the `forever` loop.
 
-- The **Costumes** tab lets you draw or edit the sprite's appearance. See [Costumes](/editor/costumes).
-- The **Sounds** tab manages audio. See [Sounds](/editor/sounds).
-- Add more sprites with the sprite button at the bottom right of the [sprite pane](/editor/sprites), and change the backdrop from the [stage selector](/editor/stage) next to it.
+## Change how it looks and sounds
+
+Select the stage in the [sprite pane](/editor/sprites) and open the **Backdrops** tab to choose or draw a backdrop. Select a sprite and open **Costumes** to edit its appearance. The **Sounds** tab manages audio for either one.
+
+See [Costumes](/editor/costumes) and [Sounds](/editor/sounds) for the editors, and [Sprites](/editor/sprites) for adding and arranging sprites, costumes, and backdrops.
 
 ## Save it
 
-- **File then Save to your computer** downloads a `.sb3` file. This works with no account, and the file also opens in Scratch and TurboWarp.
-- **File then Load from your computer** reopens a `.sb3` later.
-- With a Bilup Accounts account, **File then Save to Bilup** publishes the project to your account and the community. See [Project management](/editor/project-management).
+Two kinds of saving are available from the **File** menu:
 
-Bilup also keeps [restore points](/editor/restore-points) and autosaves in the background, so a crash or accidental reload does not lose your work.
+- **Save to your computer** downloads an `.sb3` file. This works with no account. **Load from your computer** (`Ctrl+O`) opens one later. The file also opens in Scratch and TurboWarp as long as the project only uses features they support.
+- **Save to Bilup** uploads the project to your Bilup Accounts account, so you can reach it from another device. It requires signing in, and uploading does not publish the project. Sharing happens later on the project page.
+
+See [Project management](/editor/project-management) for the full save and share flow.
+
+## Restore points and autosave
+
+Bilup keeps local snapshots while you work, so a crash or an accidental change does not have to cost you the project.
+
+- **File**, then **Restore points** (`Alt+R`) opens the restore point manager, where you can roll back to an earlier snapshot.
+- **File**, then **Create restore point** makes one immediately, for example before a risky edit.
+- When autosave is on, the File menu shows **Pause autosave** or **Resume autosave** with a countdown to the next save.
+
+Restore points are stored in the browser and are separate from saving to a file or to your account. See [Restore points](/editor/restore-points).
 
 ## Where to go next
 
 - [Editor tour](/getting-started/editor-tour) names every region of the interface.
 - [Blocks overview](/blocks/overview) is the reference for each block category.
 - [Extensions overview](/extensions/overview) adds blocks for pen, music, translation, hardware, and more.
-- [Advanced settings](/advanced/custom-fps) unlock higher frame rates, a custom stage size, and other limits.
+- [Settings](/editor/settings) covers the compiler, frame rate, stage size, and the rest of the editor options.

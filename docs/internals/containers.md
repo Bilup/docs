@@ -5,13 +5,13 @@ sidebar_position: 4
 
 # The Container Pattern
 
-Containers are the layer that connects presentation [Components](/internals/components) to the Redux store and to the virtual machine. A container selects the state a component needs, binds the action creators it should dispatch, and renders the component with those as props. This page describes the pattern and shows how a real container is written.
+Containers are the layer that connects presentation [Components](/internals/components) to the Redux store and to the virtual machine. A container selects the state a component needs, binds the action creators it should dispatch, and renders the component with those as props. This page describes the pattern and uses real containers as examples.
 
 ## Why containers exist
 
 Presentation components take everything as props and know nothing about Redux. That keeps them reusable and testable, but something has to feed them the right props. That something is the container. It lives in `src/containers/`, one file per connected component, and it is where `react-redux`'s `connect` is used.
 
-The payoff of the split: you can change how state is stored without touching the component, and you can render the same component with different data (editor, player, tests) just by wrapping it in a different container or passing props directly.
+The split lets you change how state is stored without touching the component, and render the same component with different data (editor, player, tests) by wrapping it differently.
 
 ## A minimal container
 
@@ -21,7 +21,6 @@ The payoff of the split: you can change how state is stored without touching the
 import {connect} from 'react-redux';
 
 class TurboMode extends React.Component {
-    // ...
     toggleTurboMode () {
         this.props.vm.setTurboMode(!this.props.turboMode);
     }
@@ -44,14 +43,28 @@ export default connect(
 
 The two ingredients:
 
-- **`mapStateToProps`** selects slices of state. Editor state is read from `state.scratchGui.<slice>`; here it reads the VM instance and the turbo flag. It runs on every store change, and the component re-renders when its selected props change.
+- **`mapStateToProps`** selects slices of state. Editor state is read from `state.scratchGui.<slice>`. It runs on every store change, and the container re-renders when its selected props change.
 - **`mapDispatchToProps`** (the second argument to `connect`) binds action creators to `dispatch`. When there is nothing to dispatch, it returns an empty object, as above.
 
 Note that the VM is read from state like any other value. It is a stable object reference kept in the `vm` slice, so containers reach it with `state.scratchGui.vm` rather than importing a singleton.
 
 ## Selecting and dispatching in a larger container
 
-The top-level container, `src/containers/gui.jsx`, shows the full shape. Its `mapStateToProps` derives many props from state, often flattening nested slices into simple booleans the component can use directly:
+`src/containers/controls.jsx` shows the usual division: the container implements the click handlers, calls the VM, and maps the runtime flags the component displays.
+
+```js
+handleGreenFlagClick (e) {
+    e.preventDefault();
+    if (!this.props.isStarted) {
+        this.props.vm.start();
+    }
+    this.props.vm.greenFlag();
+}
+```
+
+Its `mapStateToProps` reads `vmStatus` and `tw`, and its `render` passes plain callbacks to `ControlsComponent`. The component never sees `dispatch`.
+
+The top-level container, `src/containers/gui.jsx`, derives many props from state, often flattening nested slices into booleans:
 
 ```js
 const mapStateToProps = state => ({
@@ -64,7 +77,7 @@ const mapStateToProps = state => ({
 });
 ```
 
-Its `mapDispatchToProps` binds action creators imported from the reducers:
+Its `mapDispatchToProps` wraps imported action creators so the component receives plain callbacks:
 
 ```js
 const mapDispatchToProps = dispatch => ({
@@ -74,15 +87,35 @@ const mapDispatchToProps = dispatch => ({
 });
 ```
 
-The pattern is always the same: import the action creator from its reducer file, wrap it so the component gets a plain callback prop.
+The pattern is always the same: import the action creator from the reducer that owns the slice, wrap it, and pass a callback down.
 
 ## Selectors live with reducers
 
-Rather than reading raw state shape everywhere, some slices export selector functions so the derivation logic lives in one place. `gui.jsx`, for example, imports `getIsError` and `getIsShowingProject` from the `project-state` reducer and uses them inside `mapStateToProps`. Action creators are exported the same way, from the reducer that owns the slice. See [State Management](/internals/state) for how reducers, action creators, and selectors are organized.
+Rather than reading raw state shape everywhere, reducer files export selector functions so the derivation logic lives in one place. `gui.jsx` imports `getIsError` and `getIsShowingProject` from `src/reducers/project-state.js` and calls them with `state.scratchGui.projectState.loadingState`. Action creators are exported the same way, from the reducer that owns the slice. See [State Management](/internals/state) for the full list.
 
 ## Containers as higher-order components
 
-Some containers are not `connect` wrappers but higher-order components that add behavior and pass the rest through. The editor's top component is built by composing several of these (localization, theming, the VM bridge, project fetching and saving) around the connected `GUI`. That composition is described in [Architecture](/internals/architecture). `TurboMode` above is a related idea: a render-prop container that supplies a callback and state to whatever child function you give it.
+Some containers are not simple `connect` wrappers. `src/containers/blocks.jsx` composes several wrappers around its class:
+
+```js
+export default injectIntl(errorBoundaryHOC('Blocks')(
+    connect(
+        mapStateToProps,
+        mapDispatchToProps
+    )(LoadScratchBlocksHOC(Blocks))
+));
+```
+
+Each wrapper adds one behaviour: translations, an error boundary, lazy loading of the blocks library. The editor's top component is built the same way, with localization, theming, project fetching, and the VM bridges composed around the connected GUI. That composition is described in [Architecture](/internals/architecture).
+
+`TurboMode` above is a related idea: a render-prop container that supplies a callback and state to whatever child function you give it, instead of rendering a fixed component.
+
+## Practical rules
+
+- Read the VM from `state.scratchGui.vm`; do not create a second instance.
+- Keep derived values in `mapStateToProps`, not in component state, unless the value is purely local layout.
+- Do not add a container for a component that only needs static props; import the component directly.
+- Remember that `mapStateToProps` runs on every dispatch. The store already throttles high-frequency updates with `redux-throttle` (see [State Management](/internals/state)), so keep selectors cheap.
 
 ## See also
 

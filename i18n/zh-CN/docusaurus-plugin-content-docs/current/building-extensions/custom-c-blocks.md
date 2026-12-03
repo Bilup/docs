@@ -5,34 +5,34 @@ sidebar_position: 9
 
 # 自定义 C 积木
 
-C 积木是包裹其他积木的那些：`如果`、`如果/否则`、`重复执行`、`重复执行无限次`。Bilup 让扩展定义自己的 C 积木。
+C 积木是那种包住其他积木的积木：`if`、`if/else`、`repeat`、`forever`。Bilup 允许扩展定义自己的这类积木。
 
-::::warning
-自定义 C 积木只在[非沙箱扩展](/building-extensions/unsandboxed)中工作。
-::::
+:::warning
+自定义 C 积木只在[非沙箱扩展](/building-extensions/unsandboxed)里能用。
+:::
 
 ## 两种积木类型
 
-- 用于重复积木的 `Scratch.BlockType.LOOP`。它恰好有一个分支，因此 `branchCount` 是隐含的。
-- 用于 `如果`/`否则` 风格积木的 `Scratch.BlockType.CONDITIONAL`。将 `branchCount` 设置为它控制的分支数。
+- `Scratch.BlockType.LOOP` 用于重复类积木。它只有一个分支，所以 `branchCount` 是隐含的。
+- `Scratch.BlockType.CONDITIONAL` 用于 `if`/`else` 风格的积木。把 `branchCount` 设成它控制的分支数。
 
-对没有底部连接的积木（如 `重复执行无限次`）使用 `isTerminal: true`。
+底部没有连接口的积木（比如 `forever`）用 `isTerminal: true`。
 
 ## 驱动分支
 
-有两种方式控制运行哪个分支以及是否循环。
+控制运行哪个分支、以及是否循环，有两种方式。
 
-**从积木函数返回一个值：**
+**从积木函数返回值：**
 
-- `CONDITIONAL`：返回要运行的分支的从 1 开始的索引，或 `0` / 假值表示不运行任何分支。
-- `LOOP`：返回 `true` 运行分支并再次循环，或假值停止。
+- `CONDITIONAL`：返回要运行的分支序号（从 1 开始），或者返回 `0`／假值表示一个都不运行。
+- `LOOP`：返回 `true` 表示运行分支并再来一轮，返回假值表示停止。
 
-**或显式调用 `util.startBranch(branchIndex, isLoop)`：**
+**或者显式调用 `util.startBranch(branchIndex, isLoop)`：**
 
-- `branchIndex`（数字）：要运行的从 1 开始的分支。第一个分支是 `1`。
-- `isLoop`（布尔值）：如果为 `true`，分支完成后再次调用积木函数。
+- `branchIndex`（number）：要运行的分支，从 1 开始。第一个分支是 `1`。
+- `isLoop`（boolean）：如果是 `true`，分支结束后会再次调用积木函数。
 
-## 示例：如果 / 否则
+## 例子：if / else
 
 ```js
 class ConditionalExtension {
@@ -56,26 +56,26 @@ class ConditionalExtension {
 
   myIfElse(args, util) {
     if (args.CONDITION) {
-      util.startBranch(1); // "如果" 分支
+      util.startBranch(1); // the "if" branch
     } else {
-      util.startBranch(2); // "否则" 分支
+      util.startBranch(2); // the "else" branch
     }
   }
 }
 Scratch.extensions.register(new ConditionalExtension());
 ```
 
-用返回风格编写的相同积木：
+同一个积木用返回值风格写：
 
 ```js
 myIfElse(args) {
-  return args.CONDITION ? 1 : 2; // 从 1 开始的分支索引
+  return args.CONDITION ? 1 : 2; // 1-based branch index
 }
 ```
 
-注意 `text` 是一个数组。对于多分支积木，每个字符串是一个分支上方的标签。
+注意 `text` 是一个数组。对于多分支积木，每个字符串是其中一个分支上方的标签。
 
-## 示例：循环
+## 例子：循环
 
 ```js
 class LoopExtension {
@@ -88,7 +88,7 @@ class LoopExtension {
           opcode: 'foreverLoop',
           text: 'run forever',
           blockType: Scratch.BlockType.LOOP,
-          isTerminal: true // 下面没有连接
+          isTerminal: true // no connection underneath
         },
         {
           opcode: 'repeatUntil',
@@ -103,20 +103,20 @@ class LoopExtension {
   }
 
   foreverLoop(args, util) {
-    util.startBranch(1, true); // 运行分支 1，然后循环
+    util.startBranch(1, true); // run branch 1, then loop
   }
 
   repeatUntil(args, util) {
     if (!args.CONDITION) {
-      util.startBranch(1, true); // 条件为假：运行并再次循环
+      util.startBranch(1, true); // condition false: run and loop again
     }
-    // 条件为真：什么都不做，循环结束
+    // condition true: do nothing, loop ends
   }
 }
 Scratch.extensions.register(new LoopExtension());
 ```
 
-计数 `重复执行` 使用返回风格和 `util.stackFrame` 来保持每次循环的状态：
+带次数的 `repeat` 用返回值风格，并用 `util.stackFrame` 保存每轮循环的状态：
 
 ```js
 repeatTimes(args, util) {
@@ -125,19 +125,23 @@ repeatTimes(args, util) {
     util.stackFrame.loopCounter = times;
   }
   util.stackFrame.loopCounter--;
-  return util.stackFrame.loopCounter >= 0; // true = 再次运行分支
+  return util.stackFrame.loopCounter >= 0; // true = run branch again
 }
 ```
 
-`util.stackFrame` 是绑定到这个特定积木调用的暂存空间。它是存储循环计数器的正确位置，因为它在积木完成时被清除，并且不会与其他积木副本冲突。
+`util.stackFrame` 是绑定在这次积木调用上的临时存储空间。保存循环计数器最该放这里，因为积木结束它就被清掉，也不会和这个积木的其他副本冲突。
 
-## 要记住的事情
+## 分支图标
+
+每个 `LOOP` 积木右下角都会带一个小小的重复图标。在积木上设置 `branchIconURI` 可以换成你自己的图片；值是一个 `data:` URL，在 `CONDITIONAL` 积木上也能用。把 `branchIconURI` 设成空值，积木就没有图标了。
+
+## 需要记住的事
 
 1. **分支从 1 开始。** 第一个分支是 `1`，不是 `0`。
-2. **循环参数重新求值。** 在 `LOOP` 中，每次积木运行时都会再次读取输入，因此 `重复执行直到 [x = 5]` 会看到 `x` 的当前值。
-3. **`startBranch` 让出。** 执行传递给分支；分支完成后（如果循环）再次调用您的函数。
-4. **`isTerminal` 不是"停止"。** 它只是防止在下面连接积木。如果终止积木位于循环末尾，循环仍然继续，除非有东西停止线程。
+2. **循环的输入会重新求值。** 在 `LOOP` 里，每次积木运行都会重新读取输入，所以 `repeat until [x = 5]` 看到的是 `x` 的当前值。
+3. **`startBranch` 会让出执行权。** 执行转到分支；分支结束后（如果要循环）你的函数会被再次调用。
+4. **`isTerminal` 不是“停止”。** 它只是不允许在下面接积木。如果终端积木放在循环末尾，除非有别的东西停掉线程，循环仍会继续。
 
 ## 下一步
 
-接下来，一些[高级积木自定义](/building-extensions/advanced-block-customization)技巧。
+下一步是一些[高级积木定制](/building-extensions/advanced-block-customization)技巧。

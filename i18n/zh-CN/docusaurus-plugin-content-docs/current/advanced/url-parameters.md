@@ -5,88 +5,91 @@ sidebar_position: 3
 
 # URL 参数
 
-您可以通过向 URL 添加参数来控制 Bilup 加载和运行项目的方式。这对于分享可复现的设置、嵌入具有特定选项的项目或自动化测试非常有用。
+Bilup 在页面加载时从查询字符串读取选项。参数可以开启某个功能或设置某个值，这让链接可复现，也让嵌入能携带正确的选项。
 
-参数使用标准的查询字符串语法：URL 后加 `?`，然后是 `name=value` 对，用 `&` 连接。纯开关参数不取值：
+语法是标准的：`?` 开始查询，`name=value` 对用 `&` 连接，开关没有值。
 
 ```
 https://com.bilup.org/123456789?turbo&fps=60&username=alice
 ```
 
-::::note
-当您在编辑器中更改常用设置（涡轮模式、FPS、高质量画笔、舞台大小、插值）时，Bilup 会替您将它们存储到 URL 中。下面的参数大多是您需要手动设置的"高级"参数，外加一些常用参数供参考。
-::::
+除特别说明外，这些参数在 `/editor.html` 的编辑器、播放器和嵌入播放器里都有效。它们在启动时应用一次；之后修改设置可能重写 URL，所以从地址栏复制的链接反映当前状态。
 
 ## 加载项目
 
-| 参数 | 值 | 作用 |
-|-----------|-------|--------------|
-| (路径) | 项目 ID | `com.bilup.org/123456789` 加载该项目 |
-| `project_url` | 直接 URL | 从任意启用 CORS 的 URL 加载 `.sb3`（或 `project.json`）。不要与项目 ID 组合使用。 |
-| `clone` | git 仓库 URL | 从 Bilup git 仓库克隆项目（请参阅[Git 集成](/editor/git)）。 |
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| 项目 ID（路径） | 按数字 ID 加载项目。 | `https://com.bilup.org/123456789` |
+| `project_url` | 从直链加载 `.sb3` 或 `project.json`。主机必须允许 [CORS](/advanced/cors)；省略协议时按 `https://` 处理。 | `?project_url=https://example.com/project.sb3` |
+| `clone` | 在打开项目之前从 git 仓库克隆它。 | `?clone=https://git.bilup.org/user/repo.git` |
+| `token` | 按 ID 加载时提供 Scratch 项目令牌，而不是向元数据服务索取。 | `?token=abc123` |
 
-`project_url` 需要一个支持 [CORS](/advanced/cors)（`Access-Control-Allow-Origin: *`）的直接下载。省略协议时默认使用 `https://`；`http://` URL 通常无法工作。[GitHub Pages](https://pages.github.com/) 非常适合此项。
+`project_url` 和项目 ID 是二选一的关系。当同时有 `project_url` 和 `platform_project` 时，嵌入把它们当作一个项目：ID 给它命名，URL 提供数据。
 
-```
-https://com.bilup.org/?project_url=https://example.com/project.sb3
-```
+## 运行时
 
-## 性能与运行时
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| `fps` | 设置[帧率](/advanced/custom-fps)。接受 `0` 或正数；负数会弹出警告并被拒绝。 | `?fps=60` |
+| `60fps` | 用于 60 FPS 的旧开关。存在 `fps` 时被忽略。Bilup 自己更新 URL 时会移除它。 | `?60fps` |
+| `turbo` | 开启涡轮模式。 | `?turbo` |
+| `interpolate` | 开启[插值](/advanced/interpolation)。 | `?interpolate` |
+| `hqpen` | 开启[高质量画笔](/advanced/high-quality-pen)。 | `?hqpen` |
+| `nocompile` | [禁用编译器](/advanced/disable-compiler)。 | `?nocompile` |
+| `stuck` | 开启[防卡死计时器](/advanced/warp-timer)。`warp_timer` 可作为别名接受。 | `?stuck` |
+| `clones` | 设置克隆数量上限。必须是 0 或更大的数字；其他值会弹出警告并被忽略。 | `?clones=1000` |
+| `offscreen` | [移除围栏](/advanced/remove-fencing)，让角色可以离开舞台。 | `?offscreen` |
+| `limitless` | [移除杂项限制](/advanced/remove-limits)。 | `?limitless` |
 
-| 参数 | 值 | 作用 |
-|-----------|-------|--------------|
-| `fps` | 数字 | 设置[帧率](/advanced/custom-fps)。`0` 以显示器刷新率运行。 |
-| `turbo` | 开关 | 启用[涡轮模式](/advanced/warp-timer)（不限制每帧节流）。 |
-| `interpolate` | 开关 | 启用[插值](/advanced/interpolation)以获得更平滑的运动。 |
-| `hqpen` | 开关 | 启用[高质量画笔](/advanced/high-quality-pen)。 |
-| `limitless` | 开关 | 移除[杂项限制](/advanced/remove-limits)。 |
-| `offscreen` | 开关 | [移除围栏](/advanced/remove-fencing)，让角色可以离开舞台。 |
-| `clones` | 数字 | 设置最大克隆数（请参阅[无限克隆](/advanced/infinite-clones)）。 |
-| `stuck` | 开关 | 启用[防卡死计时器](/advanced/warp-timer)。也接受 `warp_timer`。 |
-| `nocompile` | 开关 | [禁用编译器](/advanced/disable-compiler)。您几乎永远不会想用它。 |
+`fps=0` 跟随显示器的刷新率：运行时每一动画帧推进一步，标签页隐藏时推进和绘制都会停止。设置会拒绝 0，所以 URL 是设置它的唯一方式。
 
 ## 显示
 
-| 参数 | 值 | 作用 |
-|-----------|-------|--------------|
-| `size` | `宽度x高度` | 设置[自定义舞台大小](/advanced/custom-stage-size)，例如 `size=640x360`。 |
-| `scale` | 数字 | 限制舞台允许放大的程度。`scale=1` 保持其原生分辨率。 |
-| `fullscreen-background` | CSS 颜色 | 全屏时显示的背景颜色。将 `#` 转义为 `%23`，例如 `%23abc123`。 |
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| `size` | 以 `WIDTHxHEIGHT` 设置[自定义舞台尺寸](/advanced/custom-stage-size)。只在启动时读取一次。 | `?size=640x360` |
+| `scale` | 在全屏时把舞台宽度限制为舞台自身宽度的 `scale` 倍。`scale=1` 保持原始尺寸。 | `?scale=1` |
+| `fullscreen-background` | 设置全屏时舞台背后的颜色。值是 CSS，所以要把 `#` 转义为 `%23`。 | `?fullscreen-background=%23111` |
+| `startFullscreen` | 进入一次全屏，然后把自己从 URL 里移除，这样之后刷新不会再次强制全屏。 | `?startFullscreen` |
 
-## 账户与云 {#accounts-and-cloud}
+`size` 在每一边都被钳制在 1 到 4096 像素之间。设置字段标的是 0–1024，但它们使用同一个 4096 上限，所以两条路径接受相同的范围。
 
-| 参数 | 值 | 作用 |
-|-----------|-------|--------------|
-| `username` | 字符串 | 设置 `用户名` 积木返回的值，并用于[云变量](/advanced/cloud-variables)。以这种方式设置的用户名不会保存。 |
-| `cloud_host` | `wss://...` URL | 将[云变量](/advanced/cloud-variables#cloud-host)指向不同的服务器。默认为 `wss://clouddata.turbowarp.org`。 |
+## 账号与云变量 {#accounts-and-cloud}
+
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| `username` | 设置 `username` 积木和[云变量](/advanced/cloud-variables)使用的名称。它不会写入本地存储。 | `?username=alice` |
+| `cloud_host` | 把云变量指向另一个 WebSocket 服务器。当你修改**云变量服务器（Cloud Variable Server）**时，编辑器会写入该参数。 | `?cloud_host=wss://clouddata.turbowarp.org` |
+
+默认云主机是 `wss://clouddata.turbowarp.org`。云变量只在项目有 ID 时才连接，所以从本地文件打开的项目即使设了用户名和主机也不会同步。
 
 ## 协作
 
-| 参数 | 值 | 作用 |
-|-----------|-------|--------------|
-| `room` | 房间代码 | 设置用户名后自动加入实时[协作](/editor/collaboration)房间。参数读取后会被从 URL 中移除。 |
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| `room` | 在存在用户名后加入一个[实时协作](/editor/collaboration)房间。读取之后，Bilup 会把 `room` 和 `username` 从 URL 中移除。 | `?room=ABCD12` |
 
 ## 扩展 {#extension}
 
-| 参数 | 值 | 作用 |
-|-----------|-------|--------------|
-| `extension` | URL | 加载自定义扩展。可以重复以加载多个。 |
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| `extension` | 从 URL 加载扩展。重复该参数可加载多个。除非已经受信任，否则每一个都会走通常的扩展安全提示。 | `?extension=https://example.com/a.js` |
 
 ```
 https://com.bilup.org/?extension=https://example.com/a.js&extension=https://example.com/b.js
 ```
 
-这些扩展的用法请参阅[构建扩展](/building-extensions/introduction)。
-
 ## 仅嵌入参数
 
-以下参数仅适用于[嵌入播放器](/advanced/embedding)：
+这些只由[嵌入播放器](/advanced/embedding)读取。
 
-| 参数 | 值 | 作用 |
-|-----------|-------|--------------|
-| `autoplay` | 开关 | 项目加载后自动点击绿旗。 |
-| `addons` | 逗号列表 | 在嵌入中启用特定插件，例如 `addons=pause,gamepad`。 |
-| `settings-button` | 开关 | 在嵌入中显示高级设置按钮。 |
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| `autoplay` | 项目加载后启动并按下绿旗。 | `?autoplay` |
+| `addons` | 在嵌入内启动插件系统。它是开关，不是列表。 | `?addons` |
+| `settings-button` | 在嵌入的舞台标题栏添加**打开设置（Open settings）**按钮。 | `?settings-button` |
+
+声音仍然不能在观看者与页面交互之前开始，所以 `autoplay` 会启动脚本，但不会绕过浏览器的音频策略。
 
 ## 另请参阅
 

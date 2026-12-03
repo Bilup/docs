@@ -3,58 +3,83 @@ title: Sprites
 sidebar_position: 4
 ---
 
-Sprites are the objects in your project: characters, buttons, backgrounds of movement, anything with its own scripts, costumes, and sounds. The sprite pane sits below the [stage](/editor/stage) and lists every sprite, shows the selected sprite's properties, and lets you add new ones.
-
+Sprites are the objects in a project: characters, buttons, scenery that moves, anything with its own scripts, costumes, and sounds. The sprite pane sits below the [stage](/editor/stage) and does three things: it lists every sprite, it shows the properties of the selected sprite, and it adds new ones.
 
 ## The sprite list
 
-Each sprite appears as a tile showing its thumbnail and name. Click a tile to select that sprite; the [Code](/editor/workspace), [Costumes](/editor/costumes), and [Sounds](/editor/sounds) tabs then edit that sprite. The selected sprite is highlighted.
+Each sprite is a tile showing a thumbnail and its name, laid out in a grid. Click a tile to select that sprite; the **Code**, **Costumes**, and **Sounds** tabs then edit it, and the tile is highlighted. Drag tiles to reorder them.
 
-Right-clicking a sprite tile opens a menu with:
+Right-clicking a tile opens a small menu:
 
-- **duplicate**: make a full copy, including scripts, costumes, and sounds.
-- **export**: save the sprite to your computer as a `.sprite3` file, which you can import into another project.
-- **rename**
-- **delete**
+| Item | Effect |
+| --- | --- |
+| **duplicate** | Makes a full copy, including scripts, costumes, and sounds. |
+| **export** | Saves the sprite as a `.sprite3` file you can import into any project. |
+| **delete** | Removes the sprite. **Edit → Restore Sprite** brings it back until the next deletion. |
 
-You can drag tiles to reorder them.
+To rename a sprite, edit the **Sprite** name field above the list rather than using the menu.
 
 ## Sprite properties
 
 When a sprite is selected, its properties appear above the list:
 
-- **Sprite** name: rename the sprite.
-- **x** and **y**: its position on the [stage](/editor/stage).
-- **Show** / hide: whether the sprite is visible (the eye buttons).
-- **Size**: scale as a percentage, where 100 is the costume's natural size.
-- **Direction**: the way the sprite points, set with the direction dial.
+| Property | Meaning |
+| --- | --- |
+| **Sprite** | The sprite's name. |
+| **x** and **y** | Its position on the stage. `(0, 0)` is the centre. |
+| **Show** | Whether the sprite is visible, as a pair of eye buttons. |
+| **Size** | Scale as a percentage, where 100 is the costume's natural size. |
+| **Direction** | Where the sprite points, set with the dial. |
 
-Editing these here is the same as the sprite doing it with [motion](/blocks/motion) and [looks](/blocks/looks) blocks; it is just the starting value.
+These are the same values the sprite's own scripts read and write with [motion](/blocks/motion) and [looks](/blocks/looks) blocks; editing them here changes the sprite straight away.
 
-### Rotation style
+In the small stage layout the pane shrinks: only the name, `x`, and `y` remain.
 
-The direction dial also sets the **rotation style**, which controls how the sprite turns:
+## Rotation style
 
-- **All around**: the costume rotates freely to face its direction.
-- **Left-right**: the costume only flips horizontally, so it never appears upside down.
-- **Don't rotate**: the costume never turns, whatever the direction.
+The direction dial also carries the rotation style, which decides how the costume follows the direction:
+
+| Style | Behaviour |
+| --- | --- |
+| **All around** | The costume rotates freely to face its direction. |
+| **Left-right** | The costume only flips horizontally, so it never appears upside down. |
+| **Don't rotate** | The costume never turns, whatever the direction. |
+
+The style is saved with the sprite and can be changed from scripts with `set rotation style`.
 
 ## Adding sprites
 
-The round add-sprite button (bottom-right of the pane) offers four ways to add a sprite:
+The round button at the bottom-right of the pane offers four ways to add a sprite:
 
-- **Choose a Sprite**: pick from the built-in sprite library.
-- **Paint**: create a blank sprite and open the [paint editor](/editor/costumes).
-- **Surprise**: add a random sprite from the library.
-- **Upload Sprite**: load an image or sprite file from your computer. Accepted types include `.svg`, `.png`, `.bmp`, `.jpg`, `.jpeg`, `.jfif`, `.webp`, `.gif`, and Scratch sprite files (`.sprite2`, `.sprite3`). You can select several files at once.
+| Option | Effect |
+| --- | --- |
+| **Choose a Sprite** | Opens the built-in sprite library, with a search box and category filters. |
+| **Paint** | Creates a blank sprite and opens the [paint editor](/editor/costumes) on it. |
+| **Surprise** | Adds a random sprite from the library. |
+| **Upload Sprite** | Loads files from your computer. Accepts `.svg`, `.png`, `.bmp`, `.jpg`, `.jpeg`, `.jfif`, `.webp`, `.gif`, `.sprite2`, and `.sprite3`, one or many at a time. |
 
-## The stage and backdrops
+Each new sprite gets a default name, one costume, and an empty script area. Uploaded images become costumes of the new sprite.
 
-To the right of the sprite list is the **stage** tile. Selecting it lets you edit the stage's scripts, its **backdrops** (the Costumes tab becomes Backdrops), and its sounds. The stage cannot move, so it has no position, size, or direction, but it can have many backdrops and switch between them.
+## Moving scripts between sprites
+
+The pane is also a drop target. Drag a script from the [workspace](/editor/workspace) and drop it on another sprite's tile: a copy of the stack is added to that sprite's workspace and removed from the original, which is faster than copy and paste when both sprites are visible. Dropping a costume or sound on a sprite tile adds it to that sprite.
+
+## The stage tile
+
+At the right end of the list is the stage's own tile. Selecting it switches the editing area to the stage: the **Costumes** tab becomes **Backdrops**, and the **Code** and **Sounds** tabs edit the stage's scripts and sounds. The stage has no position, size, or direction, so the properties row is replaced by a note that the stage is selected.
+
+## Finding sprites
+
+With many sprites in a project, two addons help:
+
+- **Search box in sprite pane** adds a filter box above the sprite list that matches sprite names.
+- **Sprite File List View** turns the list into a file-explorer style view with folders, using `//` in sprite names to group them.
+
+Both are editor-side arrangements; the project itself is unchanged.
 
 ## See also
 
 - [Costumes and the paint editor](/editor/costumes)
-- [Sounds](/editor/sounds)
-- [Motion blocks](/blocks/motion) and [Looks blocks](/blocks/looks)
+- [Sounds and the sound editor](/editor/sounds)
 - [The stage](/editor/stage)
+- [Motion](/blocks/motion) and [Looks](/blocks/looks) blocks

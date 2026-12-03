@@ -4,4 +4,4 @@ title: API 參考
 sidebar_position: 10
 ---
 
-請參閱[API 參考概覽](/api-reference/overview)開始。
+看 [API 參考總覽](/api-reference/overview) 開始。

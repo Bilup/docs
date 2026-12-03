@@ -3,9 +3,11 @@ title: GUI API
 sidebar_position: 3
 ---
 
-`scratch-gui` 是渲染 Bilup 编辑器和播放器（也提供社区站点）的 React 应用。它的包入口点 `scratch-gui/src/index.js` 导出您在自定义 React 应用中挂载编辑器或播放器所需的部件。
+`scratch-gui` 是渲染 Bilup 编辑器和播放器（同时托管社区站点）的 React 应用。它的包入口
+`scratch-gui/src/index.js` 导出在你自己的 React 应用里挂载编辑器或播放器所需的部件。
 
-对大多数嵌入来说您不需要这些。如果您只想在页面上显示项目，请使用[打包器](/packager/overview)或[嵌入 iframe](/advanced/embedding)。当您围绕编辑器构建自己的 React 宿主时，才需要 GUI API。
+大多数嵌入场景你不需要它。如果你只想在页面上展示一个项目，用[打包器](/packager/overview)或
+[嵌入 iframe](/advanced/embedding)。当你要围绕编辑器构建自己的 React 宿主时，才需要 GUI API。
 
 ## 包导出了什么
 
@@ -27,14 +29,23 @@ import GUI, {
 } from 'scratch-gui';
 ```
 
-- `GUI`（默认导出）：顶层编辑器组件（`containers/gui.jsx`）。
-- `AppStateHOC`：用 Redux store、locale 提供程序和错误边界包裹 `GUI` 的高阶组件。用它包裹您的根组件，这样 GUI 就有它需要的状态。
-- `setAppElement`：从 `react-modal` 重新导出；用您的应用根元素调用它，让模态框为无障碍正确附加。
-- `guiReducers`、`guiInitialState`、`guiMiddleware`：Redux reducer 映射（`locales`、`scratchGui`、`scratchPaint`）、初始状态和中间件。如果您自己构建 store 而不是依赖 `AppStateHOC`，请使用这些。
-- `localesInitialState`、`initLocale`：locale 状态和一个在状态对象上设置活动 locale 的辅助工具。
-- `initPlayer`、`initFullScreen`、`initEmbedded`：修改初始状态以播放器专用、全屏或嵌入模式开始的辅助工具。
-- `setPlayer(isPlayerOnly)`、`setFullScreen(isFullScreen)`：在运行时切换模式的 Redux action creator。
-- `remixProject`：将项目放入改编状态的 Redux action creator。
+- `GUI`（默认导出）：顶层编辑器组件（`containers/gui.jsx`），已经连接 store，并包在顶层错误
+  边界里。
+- `AppStateHOC`：一个高阶组件，创建 Redux store，并把你的组件包进 `Provider` 和已连接的
+  `IntlProvider`。它接受可选的第二个参数 `localesOnly`，只提供语言状态。它还会读取
+  `isPlayerOnly`、`isFullScreen`、`isEmbedded` 和 `showTelemetryModal` 这些 prop 来构建初始
+  状态。
+- `setAppElement`：从 `react-modal` 再导出；用你应用的根元素调用它，让模态框能正确挂载以获得
+  无障碍支持。
+- `guiReducers`、`guiInitialState`、`guiMiddleware`：Redux reducer 映射表
+  （`locales`、`scratchGui`、`scratchPaint`）、初始状态和中间件。如果你自己构建 store 而不依赖
+  `AppStateHOC`，就用这些。
+- `localesInitialState`、`initLocale`：语言状态，以及在一个状态对象上设置当前语言的助手。
+- `initPlayer`、`initFullScreen`、`initEmbedded`：调整初始状态以仅播放器、全屏或嵌入模式启动的
+  助手。
+- `setPlayer(isPlayerOnly)`、`setFullScreen(isFullScreen)`：在运行期切换模式的 Redux action
+  creator。
+- `remixProject`：把项目置为改编状态的 Redux action creator。
 
 ## 最小编辑器
 
@@ -53,28 +64,43 @@ ReactDOM.render(<WrappedGUI />, appTarget);
 
 ## 仅播放器
 
-通过 props 传递 `isPlayerOnly`（可选地还有全屏），或从播放器初始状态开始：
+`AppStateHOC` 会把这些 prop 变成初始状态，并在挂载后它们变化时分发匹配的 action。这样以播放器
+模式启动：
 
 ```jsx
-import GUI, {AppStateHOC, initPlayer, guiInitialState} from 'scratch-gui';
+import React from 'react';
+import ReactDOM from 'react-dom';
+import GUI, {AppStateHOC} from 'scratch-gui';
 
 const WrappedGUI = AppStateHOC(GUI);
-const initialState = initPlayer(guiInitialState);
 
-<WrappedGUI isPlayerOnly initialState={initialState} projectId="0" />
+ReactDOM.render(<WrappedGUI isPlayerOnly projectId="0" />, document.getElementById('app'));
 ```
 
-## 获取 VM
+`GUI` 还接受 `assetHost`、`cloudHost`、`projectHost`、`projectId`、`projectTitle`、
+`isScratchDesktop`、`activeTabIndex`、`customShortcuts`，以及 `onVmInit`、`onProjectLoaded`、
+`onUpdateProjectId`、`onStorageInit` 回调。
 
-`GUI` 组件创建并拥有一个 [`VirtualMachine`](/api-reference/vm-api)。在运行中的构建中它暴露在 `window.vm` 上（由 `src/lib/components/vm-manager-hoc.jsx` 设置），Redux store 位于 `window.ReduxStore`（请参阅 `src/lib/components/app-state-hoc.jsx`）。在 GUI 的 Redux 状态内部，VM 位于 `state.scratchGui.vm`。您也可以将自己的 `vm` 实例作为 prop 传入。
+## 拿到 VM
 
-## 高级
+编辑器的 VM 在 `scratch-gui/src/reducers/vm.js` 中创建一次，并以 `state.scratchGui.vm` 存进
+Redux；你不传入。那个模块还挂载存储层、设置兼容模式，并应用 Bilup 的语言修复，使扩展积木被
+翻译。
 
-`AppStateHOC` 组合几个提供程序，使树的其余部分可以假设它们存在；如果您跳过它，您必须自己提供 Redux store（由 `guiReducers` / `guiMiddleware` 构建）、locale 数据和模态框根。`initEmbedded` / `initPlayer` / `initFullScreen` 辅助工具只调整初始 Redux 状态；挂载后切换模式使用 `setPlayer` 和 `setFullScreen` 操作。
+在运行中的构建里，VM 暴露在 `window.vm` 上，由 `src/lib/components/vm-manager-hoc.jsx` 在
+管理器以一个未初始化的 VM 挂载时设置。Redux store 在 `window.ReduxStore` 上，由
+`src/lib/components/app-state-hoc.jsx` 设置。从控制台使用它们的方法见[总览](/api-reference/overview)。
 
-## 另请参阅
+## 进阶
+
+`AppStateHOC` 组合这些 provider，让树的其余部分可以假定它们存在；如果你跳过它，就必须自己
+提供 Redux store（用 `guiReducers` / `guiMiddleware` 构建）、语言数据和模态框根节点。
+`initEmbedded` / `initPlayer` / `initFullScreen` 助手只调整初始状态；挂载后切换模式用的是
+`setPlayer` 和 `setFullScreen` action。
+
+## 另见
 
 - [VM API](/api-reference/vm-api)
-- [内部：组件](/internals/components) 和[容器](/internals/containers)
-- [内部：状态](/internals/state) 了解 Redux 布局
+- [内部原理：组件](/internals/components)和[容器](/internals/containers)
+- [内部原理：状态](/internals/state)，Redux 布局
 - [嵌入](/advanced/embedding)

@@ -4,9 +4,10 @@ sidebar_position: 1
 ---
 
 Bilup is built from a set of JavaScript packages: `scratch-vm` (the engine that runs
-projects), `scratch-render` (the WebGL renderer), `scratch-blocks` (the block editor), and
-`scratch-gui` (the React app that ties them together and also serves the community site).
-This section documents the programmatic surfaces those packages expose.
+projects), `scratch-render` (the WebGL renderer), `scratch-blocks` (the block editor),
+`scratch-paint` (the costume editor), `scratch-audio` (sound playback), and `scratch-gui` (the
+React app that ties them together and also serves the community site). This section documents
+the programmatic surfaces of `scratch-vm` and `scratch-gui`.
 
 It is aimed at advanced users, extension authors, and people embedding Bilup in their own
 pages. If you just want to make projects, you do not need any of this. If you want to script
@@ -18,7 +19,7 @@ When the editor or player is open, scratch-gui puts two objects on `window` for 
 scripting:
 
 - `window.vm` is the live [`VirtualMachine`](/api-reference/vm-api) instance. It is set once
-  the VM manager mounts (see `src/lib/components/vm-manager-hoc.jsx`).
+  the VM manager mounts with an uninitialised VM (see `src/lib/components/vm-manager-hoc.jsx`).
 - `window.ReduxStore` is the app's Redux store (see `src/lib/components/app-state-hoc.jsx`),
   useful for inspecting GUI state.
 
@@ -36,6 +37,9 @@ window.vm.renderer
 
 // The engine runtime (targets, threads, blocks, IO devices)
 window.vm.runtime
+
+// The Redux state of the editor
+window.ReduxStore.getState().scratchGui
 ```
 
 These globals exist for interactive use. They are not a stable, versioned API and can change
@@ -58,7 +62,8 @@ instead, which passes `Scratch.vm` in explicitly.
   scripts.
 - [Runtime API](/api-reference/runtime): the engine (`vm.runtime`) that holds targets, IO
   devices, monitors, and starts threads.
-- [Addon API](/api-reference/addon-api): the `addon` object userscripts receive.
+- [Addon API](/api-reference/addon-api): the `addon` object addon userscripts receive. This one
+  is specific to Bilup's editor build.
 - [Events](/api-reference/events): the events the VM emits.
 - [Utilities](/api-reference/utilities): helper modules like `Cast`, `Color`, and `MathUtil`.
 

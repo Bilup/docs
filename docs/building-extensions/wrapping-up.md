@@ -17,6 +17,6 @@ If you need native-speed blocks, the [compiled extensions](/building-extensions/
 
 ## Getting help and contributing
 
-You can browse the Bilup extension gallery, and find its submission instructions, at [extensions.bilup.org](https://extensions.bilup.org).
+You can browse the Bilup extension gallery at [extensions.bilup.org](https://extensions.bilup.org), and read its submission rules on the [Submitting Extensions](/extensions/push-rules) page.
 
 Thanks for reading this far.

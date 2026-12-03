@@ -5,38 +5,64 @@ sidebar_position: 1
 
 # 為 Bilup 做貢獻
 
-Bilup 是建構在 TurboWarp 之上的 Scratch 修改版，而 TurboWarp 本身建構在 Scratch 之上。這個譜系對貢獻者很重要：您將閱讀的大部分程式碼是普通的 Scratch/TurboWarp 程式碼，Bilup 特有的部分位於其上層。如果您以前為 Scratch 或 TurboWarp 做過貢獻，您已經掌握了大部分所需知識。
+Bilup 是建構在 TurboWarp 之上的 Scratch 修改版，而 TurboWarp 本身建構在 Scratch 之上。你讀到的大部分程式碼是普通的 Scratch 和 TurboWarp 程式碼，Bilup 特有的部分位於它們之上。如果你以前為 Scratch 或 TurboWarp 做過貢獻，你已經掌握了大部分所需知識。
 
-本節面向想參與 Bilup 本身開發的人：修復編輯器中的 bug、向 VM 新增積木、編寫外掛，或執行自己的建置。如果您只想為自己的專案建置自訂擴充功能，請改讀[建置擴充功能](/building-extensions/introduction)，那不需要簽出原始碼。
+本節面向在 Bilup 本身上工作的人：修復編輯器中的 bug、修改 VM、撰寫外掛，或執行一次建置。如果你只想為自己的專案撰寫自訂擴充功能，請改讀[建置擴充功能](/building-extensions/introduction)，那不需要簽出編輯器。
 
-## 各部分在哪裡
+## 倉庫
 
-Bilup 不是單一倉庫。它是幾個分叉的 Scratch 包加上少量 Bilup 專用服務的集合，並排簽出。詳細資訊請參閱[專案結構](/contributing/project-structure)頁面，簡而言之：
+Bilup 不是一個倉庫，而是一組並排簽出的程式碼副本：
 
-- **scratch-gui** 是編輯器和社群站點，建構在同一個 webpack 建置中。這是您花大部分時間的地方。
-- **scratch-vm** 執行專案並包含編譯器。積木在這裡定義。
-- **scratch-render**、**scratch-blocks**、**scratch-paint** 和 **scratch-audio** 是其他分叉的引擎包。
-- **packager** 將專案變成獨立的 HTML/執行檔。
-- **bilup-api** 是社群平臺後端。
-- **docs** 就是這個站點。
+| 倉庫 | 技術棧 | 建置工具 | 職責 |
+| --- | --- | --- | --- |
+| `scratch-gui` | JavaScript, React, Redux | pnpm, webpack | 編輯器、外掛、主題、社群 SPA |
+| `scratch-vm` | JavaScript | npm, webpack, tap | 執行環境、積木、編譯器 |
+| `scratch-render` | JavaScript, WebGL | npm | 舞臺渲染器 |
+| `scratch-paint` | JavaScript, React | npm | 造型編輯器 |
+| `scratch-blocks` | JavaScript, Blockly 分支 | npm, Closure | 積木工作區 |
+| `desktop` | Electron | npm（見其 README） | 桌面應用程式 |
+| `packager` | JavaScript | npm | 獨立專案打包器 |
+| `extensions` | JavaScript | npm | 擴充功能庫 |
+| `api` | Go | Go 工具鏈 | 社群後端 |
+| `accounts-api` | Go | Go 工具鏈 | Bilup Accounts 後端 |
+| `docs` | Markdown, Docusaurus | npm | 本網站 |
+
+每個倉庫都有自己的 `README.md`、腳本和發佈流程。[專案結構](/contributing/project-structure)頁面說明每個倉庫負責什麼。
 
 ## 開始之前
 
-- Bilup 是一個大型應用。建置編輯器可能需要幾個 GB 的磁碟空間和記憶體。
-- 您需要 [Git](https://git-scm.com/) 和較新的 [Node.js](https://nodejs.org/)（我們以 v20 作為開發目標；v18 或更高版本可能也可以）。
-- scratch-gui 使用 [pnpm](https://pnpm.io/) 作為包管理器，而不是 npm。請參閱[建置與執行](/contributing/building-running)。
+- 你需要 [Git](https://git-scm.com/) 和較新的 [Node.js](https://nodejs.org/)。編輯器和文件的 CI 使用 Node 20；桌面倉庫的 README 要求 Node 18 或更高。
+- `scratch-gui` 使用 pnpm。它的 `pnpm-lock.yaml` 是版本 9，而 CI 安裝的是 pnpm 10。`scratch-vm` 和 `docs` 提供 `package-lock.json`，使用 npm。
+- 桌面倉庫沒有 lockfile。它的 README 使用 npm，而它的 CI 安裝 Yarn。本機開發請按 README 來。
+- 建置編輯器需要幾 GB 的磁碟和記憶體，首次建置會下載函式庫資源。
 
-## 如何閱讀本節其餘部分
+## 目錄佈局的約定
 
-1. [專案結構](/contributing/project-structure) 解釋多倉庫佈局以及各包如何連結。
-2. [建置與執行](/contributing/building-running) 是實際操作：克隆、安裝、連結、執行。
-3. [測試](/contributing/testing) 涵蓋 scratch-gui 和 scratch-vm 中的測試套件。
-4. [貢獻](/contributing/guidelines) 涵蓋工作流程：分支、樣式規則和拉取請求。
-5. [部署](/contributing/deploying) 解釋建置如何發佈，以防您執行自己的實例。
+沒有 `pnpm-workspace.yaml`。編輯器不要求同時簽出同級的其他倉庫：`scratch-gui/package.json` 從 GitHub 分支解析 `scratch-vm`、`scratch-render`、`scratch-blocks` 和 `scratch-paint`。這對介面開發已經夠用。
 
-如果您想在修改之前理解編輯器是如何組成的，[內部](/internals/overview) 部分是它的配套。
+當你還需要修改這些套件之一時，把它複製到 `scratch-gui` 旁邊並連結。[建置與執行](/contributing/building-running)頁面介紹各套件的安裝、連結、開發伺服器和建置。
+
+## 如何閱讀本節
+
+1. [專案結構](/contributing/project-structure)說明倉庫佈局和編輯器的原始碼目錄。
+2. [建置與執行](/contributing/building-running)是實際操作：安裝、連結、執行、建置。
+3. [測試](/contributing/testing)涵蓋 scratch-gui 和 scratch-vm 中真實存在的測試腳本。
+4. [貢獻指南](/contributing/guidelines)涵蓋樣式檢查、提交、拉取請求和文件改動。
+5. [部署](/contributing/deploying)說明編輯器和本網站的建置與發佈。
+
+如果你想在修改之前理解編輯器，[內部](/internals/overview)一節是本節的對讀材料。
+
+## 僅內部使用的服務
+
+`api` 和 `accounts-api` 是 Go 服務，有自己的安裝步驟、環境變數和部署流程。不要對它們使用 JavaScript 的建置步驟。請閱讀：
+
+- [github.com/Bilup/api](https://github.com/Bilup/api)，這是社群 API（扁平 JSON 儲存、Cloudflare R2 blob，以及位於 `git.bilup.org` 的 Gitea）。
+- [github.com/Bilup/accounts-api](https://github.com/Bilup/accounts-api)，這是 Bilup Accounts（資料、權杖、權限、獎勵）。
+
+開發編輯器不需要執行這兩個服務。只有在你處理社群網站或帳號功能時它們才相關。
 
 ## 另請參閱
 
 - [內部概覽](/internals/overview)
 - [建置擴充功能](/building-extensions/introduction)
+- [測試](/contributing/testing)

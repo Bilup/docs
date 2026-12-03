@@ -5,80 +5,105 @@ sidebar_position: 2
 
 # Project Structure
 
-Bilup is a multi-repository workspace. Each package is its own Git checkout, and they are placed as siblings in one parent directory so they can link to each other. The parent directory itself is not a repository.
+Bilup is a multi-repository workspace. Each package is its own Git checkout, placed as a sibling in one parent directory so it can be linked. The parent directory is not a repository itself, and there is no workspace manifest.
 
 ```
 bilup/
 ├── scratch-gui/       # editor + community site (one webpack build)
-├── scratch-vm/        # runtime and compiler; blocks are defined here
-├── scratch-blocks/    # the block editor (Blockly fork)
+├── scratch-vm/        # runtime, blocks, compiler
 ├── scratch-render/    # WebGL stage renderer
 ├── scratch-paint/     # costume and backdrop editor
-├── scratch-audio/     # Web Audio playback
+├── scratch-blocks/    # block workspace (Blockly fork)
+├── extensions/        # extension gallery
 ├── packager/          # standalone project packager
-├── unpackager/        # inverse of the packager
-├── api/               # community platform backend
-├── desktop/           # desktop wrapper for the editor
-└── docs/              # this documentation site (Docusaurus)
+├── desktop/           # Electron desktop app
+├── desktop-extras/    # PeerJS signalling CLI for LAN collaboration
+├── website/           # marketing site
+├── api/               # community backend (Go)
+├── accounts-api/      # Bilup Accounts backend (Go)
+└── docs/              # this documentation site
 ```
 
 ## The packages
 
-Scratch is split into packages that each implement one part of the app. Bilup forks several of them.
+- **scratch-gui** implements the interface, the Redux store, the addons, the theme engine, and the community site. It is where most work happens. A single webpack build produces every page.
+- **scratch-vm** runs projects. It holds the block definitions (`src/blocks/`), the extensions (`src/extensions/`), the runtime (`src/engine/`), and the compiler (`src/compiler/`).
+- **scratch-render** draws the stage: sprites, pen, text bubbles, and collision queries. Overlays such as variable monitors are drawn by scratch-gui, not scratch-render.
+- **scratch-blocks** is the block palette and workspace. Edits under its `core/` directory require a Closure recompile; see [Building and Running](/contributing/building-running).
+- **scratch-paint** is the costume and backdrop editor. It has its own reducer, mounted as `scratchPaint`.
+- **desktop** wraps the editor in Electron, adds native file handling, and bundles the library and extensions for offline use.
 
-- **scratch-gui** implements most of the interface (menu bar, sprite list, tabs), wires everything together, and is where addons live. It is a set of React components plus a Redux store. Uniquely to Bilup, the same build also ships the community site.
-- **scratch-vm** runs projects. It holds the block definitions (`src/blocks/scratch3_*.js`), the extensions (`src/extensions/`), and the compiler that turns blocks into JavaScript (`src/compiler/`).
-- **scratch-render** draws the stage: sprites, pen, text bubbles, and collision blocks like "touching". Note that overlays such as variable monitors are drawn by scratch-gui, not scratch-render.
-- **scratch-blocks** is the block palette and workspace, a fork of Google Blockly. Edits under its `core/` directory require a Closure recompile (see [Building and Running](/contributing/building-running)).
-- **scratch-paint** is the costume and backdrop editor.
-- **scratch-audio** handles sound playback.
-
-Two more support packages are pulled in as npm dependencies rather than local checkouts, but you will see them referenced: **scratch-parser** (validates sb2/sb3 files) and **@turbowarp/scratch-storage** (a fetch abstraction for downloading assets).
+Sound playback comes from `scratch-audio`, which is a dependency rather than a sibling checkout here. The same is true of `scratch-parser` and `@bilup/scratch-storage`.
 
 ## Inside scratch-gui
-
-scratch-gui is where most editor work happens. The important source directories:
 
 ```
 scratch-gui/src/
 ├── components/    # presentation React components (foo/foo.jsx + foo.css)
 ├── containers/    # Redux-connected wrappers around components
-├── reducers/      # Redux reducers, one file per state slice
-├── lib/           # the shared service layer, HOCs, themes, persistence
-├── addons/        # the addon system (settings store, window system, addons)
-├── playground/    # webpack entry points (editor, player, community, embed, ...)
-└── community/     # the community single-page app
+├── reducers/      # Redux reducers, one file per slice
+├── lib/           # service layer, HOCs, themes, persistence
+├── addons/        # addon framework, settings store, window system
+├── community/     # the community single-page app
+├── playground/    # webpack entry points
+├── css/           # global styles
+├── generated/     # generated files
+├── examples/      # example integrations
+└── index.js       # public exports for the library build
 ```
 
-- `components/` holds pure UI. Each component is a folder with a `.jsx` and a matching CSS module.
-- `containers/` connects components to the Redux store. See [The Container Pattern](/internals/containers).
+- `components/` holds UI. Each component is usually a folder with a `.jsx` and a matching CSS module.
+- `containers/` connects components to Redux and the VM. See [The Container Pattern](/internals/containers).
 - `reducers/` is the Redux state. See [State Management](/internals/state).
-- `lib/` is the largest directory: higher-order components under `lib/components/`, the theme engine under `lib/themes/`, project persistence under `lib/persistence/`, plus the Bilup service layers `lib/community/` and `lib/rotur/` used by both the editor and the community site.
-- `addons/` is the addon framework, ported from Scratch Addons. See [The Addons System](/internals/addons-system).
+- `lib/` holds the higher-order components (`lib/components/`), the theme engine (`lib/themes/`), project persistence (`lib/persistence/`), collaboration (`lib/collaboration/`), git (`lib/git/`), and the Bilup layers `lib/community/` and `lib/rotur/`.
+- `addons/` is the addon framework. See [The Addons System](/internals/addons-system).
 
-The build produces several entry points, defined under `src/playground/`: `editor`, `player`, `community`, `fullscreen`, `embed`, `addons`, and `credits`. Routing is handled so that `/editor` serves the editor, `/embed.html` serves the embed player, and client routes such as `/project/*` and `/explore` serve the community app.
+## Build entry points
 
-## How the packages link together
+The webpack configuration defines one entry per page. Each produces an HTML file in `build/`:
 
-During development the engine packages are not fetched from npm. Instead they are symlinked from the local checkouts so that changes to, for example, scratch-vm show up in the editor without republishing. scratch-gui declares these links in its `pnpm.overrides` and exposes a helper script:
+| Entry | Output | Purpose |
+| --- | --- | --- |
+| `src/playground/editor.jsx` | `editor.html` | Editor |
+| `src/playground/community.jsx` | `index.html` | Community site at the root |
+| `src/playground/player.jsx` | `player.html` | Player |
+| `src/playground/fullscreen.jsx` | `fullscreen.html` | Full-screen player |
+| `src/playground/embed.jsx` | `embed.html` | Embed player |
+| `src/playground/addon-settings.jsx` | `addons.html` | Addon settings in an iframe |
+
+A production build also emits `dist/scratch-gui.js`, a UMD library built from `src/index.js`. That entry exports the default `GUI`, `AppStateHOC`, the reducers, and the mode helpers, for embedding the editor in another app.
+
+Routing is part of the build contract. The dev server rewrites `/` and `/editor` to `editor.html` and `/embed` to `embed.html`. In production the community bundle handles `/` by redirecting to `/editor.html`. The `functions/` directory holds Cloudflare Pages Functions used for routing and middleware on the deployed site.
+
+## How packages link
+
+During development the engine packages can come from npm-style GitHub dependencies or from local checkouts. `scratch-gui` points at branches such as `github:Bilup/scratch-vm#develop-builds`, so a fresh install works without siblings.
+
+To use local copies, run the link script from `scratch-gui`:
 
 ```bash
 pnpm run link
-# runs: pnpm link ../scratch-vm ../scratch-blocks ../scratch-render ../scratch-paint
 ```
 
-This means your directory layout matters: the engine packages must be siblings of scratch-gui, exactly as shown above.
+The script itself runs:
+
+```bash
+npm link scratch-vm scratch-blocks scratch-render scratch-paint
+```
+
+That means npm must also be available in a pnpm checkout. The packages must be siblings with exactly those directory names. If a later install resets the links, run the script again.
 
 ## The Bilup-only services
 
-Two pieces are not Scratch or TurboWarp code at all:
+Two backends are not Scratch or TurboWarp code:
 
-- **bilup-api** is the community backend (accounts, projects, comments, notifications, settings sync). It is written in Go and stores data as flat JSON, using Cloudflare R2 for project blobs. The frontend talks to it at `https://api.bilup.org/api`.
-- Identity and social features run through **Bilup Accounts**. Signing in exchanges a Bilup Accounts token for a Bilup session; social features (posts, likes, follows) go to `https://api.accounts.bilup.org`.
+- **api** is the community backend: accounts, projects, comments, notifications, settings sync. It stores data as flat JSON, uses Cloudflare R2 for project blobs, and uses Gitea at `git.bilup.org` for repositories, forks, and pull requests. The frontend calls it at `https://api.bilup.org/api`.
+- **accounts-api** is Bilup Accounts at `accounts.bilup.org`, based on Rotur: profiles, avatars, tokens, permissions, daily rewards, cosmetics, and gifts. Social calls go to `https://api.accounts.bilup.org`.
 
-You do not need either running to work on the editor itself. They matter when you are working on the community site.
+You do not need either running to work on the editor. They matter when you work on the community site or account features. Their own READMEs document setup.
 
 ## See also
 
 - [Building and Running](/contributing/building-running)
 - [Internals Overview](/internals/overview)
+- [Deploying](/contributing/deploying)

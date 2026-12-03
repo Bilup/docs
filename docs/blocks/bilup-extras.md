@@ -3,64 +3,114 @@ title: Bilup extras
 sidebar_position: 11
 ---
 
-Bilup is built on TurboWarp, which is built on Scratch. Along the way both projects added blocks that stock Scratch does not have. This page collects those extra blocks in one place. Each one lives in its normal category and is also linked from that category's page. For extension blocks (Pen, Music, and so on) see [Extensions](/extensions/overview) instead; this page is only the built-in extras.
+Bilup is built on TurboWarp, which is built on Scratch; both added blocks that stock Scratch lacks. This page collects them by category. Extension blocks such as Pen or Music live under [Extensions](/extensions/overview).
 
-Some of these blocks are shown in the palette by default; others are compatibility or advanced blocks that come from imported projects or from turning on the right addon. They all run the same way in the [compiler](/advanced/disable-compiler) and interpreter.
+## How these blocks appear in the palette
+
+- Most sit in the palette by default, in the same category as their Scratch neighbours.
+- **Vanilla Compatible Blocks Only** in [settings](/editor/settings) removes the **Assets** and **Bilup** categories and hides the blocks marked *Bilup only* below.
+- Some exist only in the runtime; see [Compatibility blocks](#compatibility-blocks).
+
+## Bilup Blocks (`tw`)
+
+The **Bilup** palette category, extension id `tw`, marked incompatible with Scratch.
+
+| Block | Shape | Notes |
+| --- | --- | --- |
+| `last key pressed` | reporter | Name of the most recent key, such as `space` or `a`. |
+| `(0) mouse button down?` | boolean | Menu: `(0) primary`, `(1) middle`, `(2) secondary`. Accepts a reporter. |
 
 ## Motion
 
-- **point towards x: `0` y: `0`** faces a specific coordinate instead of a menu target.
-- **point towards x: `0` y: `0` from x: `0` y: `0`** faces from one coordinate toward another.
+| Block | Notes |
+| --- | --- |
+| `point towards x: (0) y: (0)` | Faces a coordinate instead of a menu target. Bilup only. |
+| `point towards x: (0) y: (0) from x: (0) y: (0)` | Faces from one coordinate towards another. Bilup only. |
 
-See [Motion blocks](/blocks/motion).
+## Looks
+
+| Block | Notes |
+| --- | --- |
+| `costumes` | Reports every costume name as a JSON array string. Bilup only. |
 
 ## Control
 
-- **while `<condition>`** loops while a boolean stays true (the inverse of `repeat until`).
-- **for each `item` in `10`** loops a set number of times, setting a variable to 1, 2, 3, and so on.
-- **all at once** runs its wrapped blocks in a single frame with no screen-refresh yielding. Kept for compatibility with older projects; ordinary scripts under [warp](/advanced/warp-timer) behave the same.
-- **switch `expression`** / **case `value`** / **default** / **break** build a switch statement. `switch` picks a branch by matching value; a plain `case` runs its branch and stops; `default` runs when nothing matches; `break` and case fall-through control let one case continue into the next.
-- **counter** (reporter), **increment counter**, **set counter to `0`** are a simple built-in counter carried over from Scratch 2, so you can count without making a variable.
+| Block | Notes |
+| --- | --- |
+| `for each (i) in (10)` | Runs the stack once per value, setting the variable to 1, 2, 3, and so on. |
+| `switch (value)` | Starts a switch construct. Bilup only. |
+| `case (value)` | Runs when the value matches and no earlier case matched. Bilup only. |
+| `case (value)` (fall-through) | Continues into the next case instead of stopping. Bilup only. |
+| `default` | Runs when no case matched. Bilup only. |
+| `break` | Leaves the nearest loop or switch. Bilup only. |
 
-See [Control blocks](/blocks/control).
+### Compatibility blocks {#compatibility-blocks}
 
-## Operators
+Kept for projects imported from Scratch 2. They are not in the palette.
 
-- **letters `1` to `3` of `apple`** returns a substring between two positions.
-- **`item` in `apple`** returns the position of a substring (case-insensitive), or 0 if not found.
-- **replace `a` with `-` in `apple`** replaces every occurrence of a substring (case-insensitive).
-- **`ab` repeated `3` times** repeats a string.
-- **`upper` / `lower` case of `Apple`** changes the case of text.
-- **trim `  apple  `** removes surrounding whitespace.
-- **clamp `5` between `0` and `10`** limits a number to a range.
-- **min** / **max** return the smaller or larger of their operands.
-- **pi** reports 3.14159...
-- **newline** reports a line-break character.
+| Block | Behaviour |
+| --- | --- |
+| `while <condition>` | Repeats its stack while the boolean stays true. |
+| `all at once` | Runs its stack like `if <true>`; it does not remove screen refresh. |
+| `counter` | Reports the shared counter value. |
+| `increment counter` | Adds one to the counter. |
+| `clear counter` | Sets the counter back to 0. |
 
-See [Operators blocks](/blocks/operators).
+## Operators and Strings
+
+| Block | Notes |
+| --- | --- |
+| `letters (1) to (3) of (apple)` | Substring between two positions. Bilup only. |
+| `index of (a) in (apple)` | Position of the first match, or 0. Case-insensitive. Bilup only. |
+| `replace (a) in (apple) with (b)` | Replaces every match. Case-insensitive. Bilup only. |
+| `repeat (ab) (3) times` | Repeats text. Bilup only. |
+| `convert (apple) to (UPPERCASE)` | Menu: `lowercase`, `UPPERCASE`. Bilup only. |
+| `trim (  apple  )` | Removes leading and trailing whitespace. Bilup only. |
+| `newline` | Reports a line-break character. Bilup only. |
+| `min` / `max` | Smallest or largest input, extendable past two inputs. Bilup only. |
+| `clamp (50) between (0) and (100)` | Limits a value to a range. Bilup only. |
+| `pi` | Reports 3.14159... |
 
 ## Sensing
 
-- **online?** reports whether the device has a network connection (`navigator.onLine`).
-- **stage width** / **stage height** report the stage size in pixels.
+| Block | Notes |
+| --- | --- |
+| `online?` | True when the device reports a network connection (`navigator.onLine`). |
+| `stage width` / `stage height` | Stage size in pixels, following [custom stage size](/advanced/custom-stage-size). Bilup only. |
 
-See [Sensing blocks](/blocks/sensing).
+## Variables and lists
 
-## Variables and data
-
-- **`list` as JSON** reports a list as a JSON array string.
-
-See [Variables and lists](/blocks/variables).
+The runtime implements a `data_listjson` opcode that reports a list as a JSON array, but the editor defines no block for it, so you cannot use it in a project built in Bilup.
 
 ## My Blocks
 
-- **return `value`** ends a custom block and hands a value back to the caller, letting a custom block act as a reporter.
-- **is compiled?** / **is bilup?** are special boolean argument-reporter names: `is compiled?` reports true when the compiler is running, `is bilup?` always reports true here.
+| Block | Notes |
+| --- | --- |
+| `return (value)` | Ends a custom block and hands the value back to the caller. Bilup only. |
+| `is compiled?` | True when the compiler is running the project. |
+| `is Bilup?` | Always true in Bilup. |
 
-See [My Blocks](/blocks/my-blocks).
+`is compiled?` and `is Bilup?` are argument reporters rather than separate palette blocks; both sit at the top of the Bilup category.
+
+## Assets
+
+The **Assets** category (`#6E7A8A`) works with the project's custom asset store and adds a **Manage assets** button. Hidden in vanilla mode.
+
+- `load asset (name) as (costume)`, `unload asset (name)`, `unload all assets`
+- `(text) of asset (name)`, `byte (1) of asset (name)`, `asset (name) (exists)?`
+- `set asset (name) to (Hello!) as (text)`, `delete asset (name)`, `all asset names`, `assets in folder (folder)`
+
+The property menu offers `text`, `data URI`, `base64`, `URL`, `size`, `format`, and `folder`; the write block accepts `text`, `base64`, or a `URL`.
+
+## Examples
+
+**Right-click menu.** `if <(2) mouse button down?> then` inside `when this sprite clicked` opens a context menu, which `mouse down?` alone cannot detect.
+
+**Key display.** `join (Last key: ) (last key pressed)` inside a `forever` loop shows which key the player touched most recently, without checking each key separately.
 
 ## See also
 
 - [Blocks overview](/blocks/overview)
+- [Bilup Blocks extension](/extensions/bilup-blocks)
 - [Extensions overview](/extensions/overview)
-- [Bilup block extension](/extensions/bilup-blocks)
+- [Disable compiler](/advanced/disable-compiler)

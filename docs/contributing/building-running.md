@@ -5,49 +5,60 @@ sidebar_position: 3
 
 # Building and Running
 
-This page walks through setting up a local Bilup editor build. The examples use scratch-gui because that is where most development happens, but the same clone-and-link pattern applies to the other engine packages.
+This page walks through a local Bilup build. The examples use scratch-gui because that is where most development happens. The VM, desktop app, and docs site have their own steps at the end.
 
 ## Prerequisites
 
-- [Git](https://git-scm.com/)
-- [Node.js](https://nodejs.org/) v20 (v18 or later is likely fine, but v20 is what we develop against)
-- [pnpm](https://pnpm.io/), the package manager scratch-gui uses
+- [Git](https://git-scm.com/).
+- [Node.js](https://nodejs.org/) 20. The editor CI uses Node 20.
+- [pnpm](https://pnpm.io/) 10 for scratch-gui. The repository ships a `pnpm-lock.yaml` (lockfile version 9) and CI installs pnpm 10.
+- Room on disk. The editor build and its dependencies take several gigabytes.
 
-Building the editor can use several gigabytes of disk space and memory, so give it room.
+The first production build runs `scripts/prepublish.mjs`, which downloads library assets. Give it network access.
 
-## Clone the packages side by side
-
-The engine packages link to each other by relative path, so they must be siblings in one parent directory.
+## Clone the editor
 
 ```bash
 mkdir bilup
 cd bilup
 git clone https://github.com/Bilup/scratch-gui
+cd scratch-gui
+```
+
+That is enough for UI work. `scratch-gui/package.json` resolves `scratch-vm`, `scratch-render`, `scratch-blocks`, and `scratch-paint` from GitHub branches such as `develop-builds`.
+
+If you also need to change an engine package, clone it as a sibling with the exact directory name:
+
+```bash
+cd ..
 git clone https://github.com/Bilup/scratch-vm
 git clone https://github.com/Bilup/scratch-blocks
 git clone https://github.com/Bilup/scratch-render
 git clone https://github.com/Bilup/scratch-paint
 ```
 
-You only need the packages you intend to change. If you are just modifying the editor UI, scratch-gui alone is enough; its dependencies fall back to the versions pinned in `package.json`.
-
 ## Install and link
 
 From `scratch-gui`:
 
 ```bash
-cd scratch-gui
 pnpm install
 pnpm run link
 ```
 
-`pnpm run link` symlinks the sibling checkouts into scratch-gui:
+`link` is optional. It replaces the downloaded copies with your local siblings. The script is:
 
-```
-pnpm link ../scratch-vm ../scratch-blocks ../scratch-render ../scratch-paint
+```bash
+npm link scratch-vm scratch-blocks scratch-render scratch-paint
 ```
 
-After linking, changes you make in those packages are picked up by the scratch-gui build. If installing after linking ever resets the links, just run `pnpm run link` again. There is also a `pnpm run reinstall` script that wipes `node_modules` and the lockfile, reinstalls, and re-links in one step.
+Because the script shells out to npm, npm must be on your `PATH` even though the install uses pnpm. If GitHub dependencies fail during install with `Permission denied (publickey)`, configure git to use HTTPS for them, as CI does:
+
+```bash
+git config --global url."https://github.com/".insteadOf "git@github.com:"
+```
+
+There is a `reinstall` script, but it is written for npm: it deletes `node_modules` and `package-lock.json`, then runs `npm i` and `npm run link`. In a pnpm checkout, remove `node_modules` yourself and run `pnpm install` again.
 
 ## Run the development server
 
@@ -55,61 +66,92 @@ After linking, changes you make in those packages are picked up by the scratch-g
 pnpm start
 ```
 
-This starts webpack-dev-server. Open [http://localhost:8601/](http://localhost:8601/). The dev server also mirrors the production routing, so `/editor` is the editor, `/embed.html` is the embed player, and the community client routes are served too.
+This runs `webpack-dev-server` on port 8601 unless `PORT` is set. Open [http://localhost:8601/](http://localhost:8601/). The dev server serves the same pages as the production build:
+
+| URL | Page |
+| --- | --- |
+| `/` or `/editor.html` | Editor |
+| `/embed.html` | Embed player |
+| `/player.html` | Player |
+| `/addons.html` | Addon settings |
 
 ## Production build
 
 ```bash
-NODE_ENV=production pnpm run build
+pnpm run build
 ```
 
-`pnpm run build` cleans the `build/` and `dist/` directories and runs webpack. Setting `NODE_ENV=production` produces a minified, deployable build under `build/`.
+The script runs `prepublish`, cleans `build/` and `dist/`, and runs webpack with `NODE_ENV=production` already set. You do not need to prefix the command with `NODE_ENV=production`.
 
-## Linting and formatting
+The output is:
+
+- `build/` for the static site and its HTML entry points.
+- `dist/scratch-gui.js` for the UMD library build, exported from `src/index.js`.
+
+Deployment is covered in [Deploying](/contributing/deploying).
+
+## Linting
 
 ```bash
-pnpm run lint   # eslint check
-pnpm run fmt    # eslint --fix
+pnpm run lint       # eslint .
+pnpm run test:lint  # eslint . --ext .js,.jsx
 ```
 
-Linting must pass before a pull request is merged. See [Contributing](/contributing/guidelines) for the style rules that are not caught automatically (no code comments, no emdashes).
+There is no formatting script in `package.json`. Lint must pass before a pull request is merged.
 
-## Other packages
+## scratch-vm
 
-### scratch-vm
-
-scratch-vm uses npm and its own scripts:
+The VM uses npm and its own tap suite:
 
 ```bash
 cd scratch-vm
 npm install
 npm run lint
-npm run tap          # all tests
-npm run tap:unit     # unit tests only
-npx tap test/unit/<file>.js   # a single file
+npm run tap            # all tests
+npm run tap:unit       # unit tests only
+npx tap test/unit/<file>.js
 ```
 
-### scratch-blocks
+Changing a block usually needs a matching test fixture. See [Testing](/contributing/testing).
 
-Edits under scratch-blocks `core/` are compiled with Google Closure, so a plain rebuild is not enough. With `node_modules/.bin` on your `PATH`, run:
+## Desktop app
+
+The desktop repository has no lockfile. Its README uses npm; its CI installs Yarn. Follow the README for local work:
 
 ```bash
-node universal-python.js build.py
+git clone --recursive https://github.com/Bilup/desktop
+cd desktop
+npm i
+npm run fetch
+npm run webpack:prod
+npm run electron:package:dir
 ```
 
-Any new symbols you add must be exported in the `goog.global` block, or Closure will strip them from the build.
-
-### bilup-api
-
-The community backend is a Go service. With Go installed:
+For development, run the renderer watcher and Electron in two terminals:
 
 ```bash
-cd bilup-api
-go build .
-./bilup-api
+npm run webpack:watch
+npm run electron:start
 ```
 
-It stores data as flat JSON under `data/` and falls back to a local `data/blobs/` directory for project files with no additional configuration, so you can run it without any cloud setup.
+Installers are produced by `release-automation/build.mjs`.
+
+## Docs site
+
+This site is Docusaurus 3 and uses npm:
+
+```bash
+cd docs
+npm install
+npm start        # local dev server
+npm run build    # production build
+```
+
+CI runs `npm ci` and `npm run build` on pull requests; see [Deploying](/contributing/deploying).
+
+## Go services
+
+`api` and `accounts-api` are Go services. They are documented by their own READMEs and are not built with the JavaScript toolchain. See [Contributing Overview](/contributing/overview) for links.
 
 ## See also
 

@@ -5,7 +5,7 @@ sidebar_position: 7
 
 # Editor integration
 
-The Bilup editor can hand the current project directly to the packager, so you can go from editing to a packaged build in one step without saving and re-uploading a file. Under the hood this is a small `postMessage` handshake between the editor and the packager, which is documented here for tool developers.
+The Bilup editor can hand the current project directly to the packager, so you can go from editing to a packaged build in one step without saving and re-uploading a file. Use **File → Package project** in the [menu bar](/editor/menu-bar); the packager opens in an editor window at `https://packager.bilup.org`. Under the hood this is a small `postMessage` handshake between the editor and the packager, which is documented here for tool developers.
 
 ## The handshake
 

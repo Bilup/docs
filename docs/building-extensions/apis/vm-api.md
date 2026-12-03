@@ -15,7 +15,7 @@ const vm = Scratch.vm;
 const runtime = vm.runtime;
 ```
 
-These are internal objects, not a frozen public API. Guard for missing values (sprites get deleted, extensions unload) and prefer listening to events over polling. Most of these methods exist on both Bilup and TurboWarp; Bilup-specific behavior is noted where it matters.
+These are internal objects, not a frozen public API. Guard for missing values (sprites get deleted, extensions unload) and prefer listening to events over polling. Bilup-specific behavior is noted where it matters.
 
 ## Project control
 
@@ -195,6 +195,8 @@ runtime.extensionStorage.myextension = { volume: 0.5 };
 ## Compiler internals
 
 To generate JavaScript directly (native-speed blocks), Bilup exposes a supported compiler-extension API via `vm.exports.compiler`. That is its own topic; see [Compiled extensions](/building-extensions/compiled/overview).
+
+`vm.exports` also carries a few internal classes for extensions that need them: `Sprite`, `RenderedTarget`, `Variable`, and `JSZip`. They are whatever the VM uses itself, so they come with no stability promise.
 
 ## See also
 

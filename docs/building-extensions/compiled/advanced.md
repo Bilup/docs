@@ -84,13 +84,13 @@ Only use `raw` with values you control or a fixed menu. Splicing an arbitrary us
 
 ## Variadic inputs
 
-Blocks that accept a variable number of inputs (like `min`/`max` of several values) read the count from `mutation`. This is verbatim how Bilup compiles its variadic `min` and `max`:
+Blocks that accept a variable number of inputs (like `min`/`max` of several values) read the count from `mutation`. This is how Bilup compiles its own variadic `operator_min` and `operator_max`, with the identifier renamed:
 
 ```js
 const variadic = (name, input, mutation) => {
-  const count = Math.max(2, parseInt(mutation.itemcount, 10) || 2);
-  const parts = Array.from({ length: count }, (_, i) => input.number(`NUM${i + 1}`));
-  return `Math.${name}(${parts.join(',')})`;
+  // Guard against a corrupted or malicious project with a huge itemcount.
+  const count = Math.min(Math.max(2, parseInt(mutation.itemcount, 10) || 2), 20);
+  return `Math.${name}(${Array.from({length: count}, (_, index) => input.number(`NUM${index + 1}`)).join(',')})`;
 };
 
 compiler.register('myext', {
@@ -98,6 +98,8 @@ compiler.register('myext', {
   max: { type: T.NUMBER, compile: ({ input, mutation }) => variadic('max', input, mutation) }
 });
 ```
+
+Inputs are named `NUM1`, `NUM2`, and so on here, matching the built-in operator blocks; use whatever names your own block declares. The upper cap matters: a project could carry a corrupted or hand-edited `itemcount` of a million, and without `Math.min(..., 20)` you would generate a million-argument call.
 
 ## Choosing the result type
 
@@ -123,7 +125,7 @@ compile: ({ input: i }) => `((${i.number('X')}) ** 2)`
 
 ## Keep the fallback in sync
 
-Every compiled block still needs its interpreter method (see [Your first compiled extension](/building-extensions/compiled/first-extension)). It runs whenever the block is not compiled, so it must compute the same result. When you change the compiled logic, change the fallback too.
+Every compiled block still needs its interpreter method (see [Your first compiled extension](/building-extensions/compiled/first-extension)). It runs whenever the compiler is not in use, so it must compute the same result. When you change the compiled logic, change the fallback too.
 
 ## What not to do
 

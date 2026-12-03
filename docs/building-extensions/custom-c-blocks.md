@@ -131,6 +131,10 @@ repeatTimes(args, util) {
 
 `util.stackFrame` is scratch space tied to this specific block invocation. It is the right place to store a loop counter, because it is cleared when the block finishes and does not clash with other copies of the block.
 
+## Branch icons
+
+Every `LOOP` block gets the little repeat icon at its bottom right. Set `branchIconURI` on a block to use an image of your own instead; the value is a `data:` URL, and it works on `CONDITIONAL` blocks too. Setting `branchIconURI` to an empty value leaves the block without an icon.
+
 ## Things to remember
 
 1. **Branches are 1-based.** The first branch is `1`, not `0`.

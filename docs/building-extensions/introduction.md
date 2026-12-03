@@ -21,9 +21,11 @@ The word gets used for a few different things:
 
 These pages cover only **custom** extensions (the sandboxed and unsandboxed kinds). Built-in extensions share the same block-description format but are bundled into the editor build itself, so developing them is a different process that involves the [scratch-vm source](/contributing/project-structure). The [difference between sandboxed and unsandboxed](/building-extensions/sandbox) is covered later.
 
+Gallery extensions from [extensions.bilup.org](https://extensions.bilup.org/) are unsandboxed custom extensions, so everything here applies to them too.
+
 ## Compatibility
 
-Custom extensions are a Bilup and TurboWarp feature. Projects that use them cannot be uploaded to the Scratch website. They work in the Bilup editor and can be bundled into a standalone app or web page with the [Bilup Packager](/packager/overview), which always runs extensions unsandboxed.
+Custom extensions are a Bilup feature, inherited from the TurboWarp line. Projects that use them cannot be uploaded to the Scratch website. They work in the Bilup editor and can be bundled into a standalone app or web page with the [Bilup Packager](/packager/overview), which always runs extensions unsandboxed.
 
 ## Prerequisites
 

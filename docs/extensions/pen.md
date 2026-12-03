@@ -5,111 +5,66 @@ sidebar_position: 6
 
 # Pen
 
-The **Pen** extension lets sprites draw on the stage. A sprite leaves a trail as it moves, stamps its costume, or prints text. It is built in, works offline, and is compatible with Scratch. Bilup adds a few extra pen blocks on top of the Scratch set (triangle drawing and text printing).
+The **Pen** extension draws on a separate layer on top of the stage. Sprites can leave trails, stamp their costume, draw a triangle, or print text. It is bundled with the editor, works offline, and uses the same IDs and block text as the Scratch pen extension — with a few extra blocks that only Bilup has.
 
 Load it from **Add Extension** and choose **Pen**.
 
 :::note
-When the Stage is selected, the palette shows fewer pen blocks, because some pen actions only make sense for a movable sprite.
+When the Stage is selected, the pen category shows a *Stage selected: less pen blocks* label and hides the blocks that need a movable sprite. Select a sprite to see the full set.
 :::
 
 ## Drawing blocks
 
-### erase all
+| Block | What it does |
+| --- | --- |
+| `erase all` | Clears the whole pen layer, including stamps and printed text |
+| `stamp` | Draws the sprite's current costume at its position and size |
+| `pen down` / `pen up` | Starts or stops leaving a trail as the sprite moves |
+| `set pen color to [COLOR]` | Sets the pen to an RGB colour from the picker |
+| `change pen [COLOR_PARAM] by [VALUE]` | Adjusts colour, saturation, brightness or transparency |
+| `set pen [COLOR_PARAM] to [VALUE]` | Sets one of those four components |
+| `change pen size by [SIZE]` / `set pen size to [SIZE]` | Sets the line thickness |
 
-```scratch
-erase all
-```
+The colour parameter menu offers **color** (hue), **saturation**, **brightness** and **transparency**, and accepts reporters. Transparency runs from 0 (opaque) to 100 (invisible).
 
-Clears everything drawn or stamped by the pen from the stage.
+## Bilup-only blocks
 
-### stamp
-
-```scratch
-stamp
-```
-
-Draws a copy of the sprite's current costume onto the stage at its position.
-
-### pen down / pen up
-
-```scratch
-pen down
-pen up
-```
-
-*pen down* starts leaving a trail as the sprite moves. *pen up* stops it.
-
-## Color and size
-
-### set pen color to `[color]`
-
-```scratch
-set pen color to [#ff0000]
-```
-
-Sets the pen color using the color picker.
-
-### change pen `[param]` by `[value]` / set pen `[param]` to `[value]`
-
-```scratch
-change pen (color v) by (10)
-set pen (brightness v) to (50)
-```
-
-Adjust one component of the pen color. The dropdown offers **color** (hue), **saturation**, **brightness**, and **transparency**.
-
-### change pen size by `[size]` / set pen size to `[size]`
-
-```scratch
-change pen size by (1)
-set pen size to (10)
-```
-
-Controls the thickness of the pen line.
-
-### Legacy shade and hue blocks
-
-```scratch
-set pen shade to (50)
-change pen shade by (10)
-set pen color to (0)
-change pen color by (10)
-```
-
-These older *shade* and numeric *hue* blocks are kept for compatibility with projects made before the newer color-parameter blocks existed. Prefer the *set pen color* and *set pen ... to* blocks in new projects.
-
-## Extra drawing blocks (Bilup)
+These blocks are in Bilup's build and are not part of Scratch. A project that uses them will not show the same blocks on scratch.mit.edu, so keep them out of projects that must open in Scratch.
 
 ### draw triangle between `[x0] [y0]`, `[x1] [y1]` and `[x2] [y2]`
 
-```scratch
-draw triangle between (0) (0), (50) (0) and (25) (50)
-```
-
-Draws (and fills) a triangle between three stage coordinates using the current pen color.
+Draws a triangle on the pen layer between three stage coordinates, using the current pen colour and size. Coordinates are stage coordinates, so `0 0` is the centre.
 
 ### Printing text
 
-```scratch
-set print font to [Sans Serif v]
-set print font size to (20)
-set print font color to [#000000]
-set print font stroke color to [#ffffff]
-set print font stroke width to (0)
-set print font weight to (400)
-set print font italic (off v)
-print [Hello] at x: (0) y: (0)
-```
+Seven blocks configure a font, and *print* draws with it:
 
-These blocks configure a font and then draw text onto the stage at a given position. The stroke settings add an outline around the text, and *weight* controls boldness.
+| Block | Default |
+| --- | --- |
+| `set print font to [FONT]` | `Arial` (free text, not a dropdown) |
+| `set print font size to [SIZE]` | 16 |
+| `set print font color to [COLOR]` | colour picker |
+| `set print font stroke color to [COLOR]` | colour picker |
+| `set print font stroke width to [WIDTH]` | 0 |
+| `set print font weight to [WEIGHT]` | normal, bold, or 100–900 |
+| `set print font italic [OPTION]` | off or on |
+| `print [TEXT] at x: [X] y: [Y]` | `Hello!` at 0, 0 |
 
-## Tips
+Text is rasterised onto the pen layer, so it cannot be selected or edited afterwards, and *erase all* removes it along with everything else.
 
-- Pen drawings live on the stage's pen layer, separate from the sprites. *erase all* is the only way to clear them (besides redrawing).
-- For crisp lines at high resolution, enable the High Quality Pen addon. See [High Quality Pen](/advanced/high-quality-pen).
+## Legacy blocks
+
+Older `set pen shade to`, `change pen shade by`, `set pen color to [number]` and `change pen color by [number]` blocks still run, so projects made before Scratch 3 keep working. They are hidden from the palette. Use the four colour-parameter blocks in new projects.
+
+## Safe use
+
+- The pen layer is separate from sprites. Nothing drawn there is a sprite, so it cannot be clicked, sensed, or moved; only *erase all* clears it.
+- Every pen operation is local and offline. No permission is requested.
+- By default, pen size is clamped to 1–1200. **High Quality Pen** and **Remove Miscellaneous Limits** both lift the clamp and give sharper, larger lines; see [High Quality Pen](/advanced/high-quality-pen) and [Remove Limits](/advanced/remove-limits).
+- Drawing every frame is expensive. Clear and redraw only when something changes, and avoid *stamp* in a tight loop with a large costume.
 
 ## See also
 
 - [High Quality Pen](/advanced/high-quality-pen)
+- [Looks blocks](/blocks/looks)
 - [Extensions Overview](/extensions/overview)

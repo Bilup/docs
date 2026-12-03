@@ -148,6 +148,46 @@ Switching a menu between a field and an input (changing `acceptReporters`) is a 
 
 Setting a menu directly to an array (instead of an object) implicitly makes it a field. Avoid that; always use the object form with `acceptReporters: true`.
 
+## Dynamic menus
+
+If the choices depend on the project, set `items` to the **name of a method** instead of an array. Bilup calls that method each time the dropdown opens:
+
+```js
+class SpriteMenu {
+  getInfo() {
+    return {
+      id: 'dynamicmenu',
+      name: 'Dynamic Menu',
+      blocks: [
+        {
+          opcode: 'goTo',
+          blockType: Scratch.BlockType.COMMAND,
+          text: 'go to [SPRITE]',
+          arguments: {
+            SPRITE: { type: Scratch.ArgumentType.STRING, menu: 'SPRITES' }
+          }
+        }
+      ],
+      menus: {
+        SPRITES: {
+          acceptReporters: true,
+          items: 'getSpriteNames'
+        }
+      }
+    };
+  }
+
+  getSpriteNames() {
+    return Scratch.vm.runtime.targets
+      .filter(target => !target.isStage)
+      .map(target => target.getName());
+  }
+}
+Scratch.extensions.register(new SpriteMenu());
+```
+
+The method receives the ID of the target being edited, and returns an array of strings, or of `{text, value}` objects. It must return at least one item; an empty array is an error. `Scratch.vm` is unsandboxed-only, so a sandboxed extension has to build the list from something else, such as the arguments it was given earlier.
+
 ## Separate display text and value
 
 Sometimes the label shown in the dropdown should differ from the value your code receives. Use `{text, value}` objects for those items ([download](/example-extensions/strings-2.js)):

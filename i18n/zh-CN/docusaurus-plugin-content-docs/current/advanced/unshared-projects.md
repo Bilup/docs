@@ -5,37 +5,61 @@ sidebar_position: 5
 
 # 未共享项目
 
-Scratch 上未共享的项目无法在 Bilup、打包器或任何其他第三方网站中打开。这是 Scratch 的限制，不是 Bilup 的，并且在不危及账户安全的情况下没有任何办法绕过。
+Scratch 上未共享的项目无法在 Bilup 里通过 ID 打开。运行时向 Scratch 请求项目数据，Scratch 拒绝，于是 Bilup 报告说该项目大概未共享。这是 Scratch 的限制，不是 Bilup 的设置。
 
-::::warning
-任何非 scratch.mit.edu 的网站，如果索要您的 Scratch 密码，都是诈骗，即使它声称能让您打开未共享的项目。您的账户会被盗。这条规则没有任何例外。
-::::
+:::warning
+除了 scratch.mit.edu 以外的任何网站，只要向你索要 Scratch 密码，都是诈骗，即使它承诺能打开你的未共享项目。没有正当的例外。在那里输入密码等于把账号交出去。
+:::
+
+查找失败时，编辑器也会显示这条消息：
+
+> 未共享的项目已不再可见。
+
+它还补充：*"如果项目是最近共享的，这条消息可能会在几分钟内错误地出现。"* 如果你刚共享了项目，先等一会儿，再断定它坏了。
 
 ## 为什么会这样
 
-从 Scratch API 下载项目需要一个临时的"项目令牌"。对于未共享的项目，该令牌只能由项目所有者获得，并且几分钟后过期。即使您在同一浏览器中登录了 Scratch，Bilup 也无法读取该令牌，因此无法下载项目数据。
+对于没有 **project token** 的匿名请求，Scratch 不提供项目数据。对于已共享的项目，Bilup 可以查询项目的元数据并从中读出令牌，然后用该令牌加载项目文件。对于未共享的项目，元数据查询失败，所以既没有令牌也没有数据。
 
-这是 Scratch 团队有意做出的更改，让未共享项目真正私密。在此之前，"未共享"项目实际上对任何知道 ID 的人都是公开的，考虑到其中许多项目包含个人信息，这是一个真正的隐私问题。保护它们是正确的决定。
+在同一个浏览器里登录 Scratch 也没有帮助。Bilup 运行在 `com.bilup.org` 上，而不是 `scratch.mit.edu`；它拿不到你的 Scratch Cookie，也不会索要你的密码。唯一能为未共享项目取得令牌的一方是 Scratch 自己，而且是给项目所有者的。
 
-## 应该怎么做
+这是刻意的。在令牌出现之前，未共享的项目实际上对所有知道它 ID 的人都是公开的，这泄漏了大量未完成的和私人的作品。
 
-**测试自己的项目。** 在 Scratch 编辑器中使用文件，然后保存到电脑下载 `.sb3`，然后在 Bilup 中使用文件，然后从电脑加载打开它。许多人主要在 Bilup 中工作，并将完成的 `.sb3` 上传回 Scratch。这样做时请保留备份。
+## 那该怎么办
 
-**协作。** 在 Scratch 上共享项目。共享未完成的工作完全可以。如果您想与他人实时编辑，Bilup 还内置了完全不依赖 Scratch 的[协作](/editor/collaboration)。
+**打开你自己的文件。** 在 Scratch 编辑器里用**文件 → 保存到你的电脑（File → Save to your computer）**下载 `.sb3`，然后在 Bilup 里用**文件 → 从你的电脑中上传（File → Load from your computer）**打开它。在 Bilup 里工作，准备好后再把结果上传回 Scratch。保留一份文件副本；浏览器标签页不是备份。
 
-**嵌入。** 在 Scratch 上共享项目，或下载 `.sb3` 并使用[Bilup 打包器](/packager/overview)将其转换为可以[嵌入](/packager/embedding)的独立文件。
+**共享项目。** 分享未完成的作品是允许的。一旦共享，正常的 ID 查询就能工作，项目也能在 Bilup 中打开。
 
-## 面向工具开发者
+**不用 Scratch 也能协作。** Bilup 内置[实时协作](/editor/collaboration)，它不依赖 Scratch 账号或项目 ID。它仍是 alpha，所以要保留还原点。
 
-本部分面向构建自己的 Scratch 相关工具的人。要下载共享项目，您首先获取其元数据以获得项目令牌，然后使用该令牌获取数据：
+**嵌入或打包。** 先共享项目，或者下载 `.sb3` 并用 [Packager](/packager/overview)构建一个[可以嵌入](/packager/embedding)的独立文件。未共享的项目无法按 ID 嵌入，因为嵌入播放器用的是同一套查询。
 
-1. `GET https://api.scratch.mit.edu/projects/<id>` 并读取 `project_token` 字段。
-2. `GET https://projects.scratch.mit.edu/<id>?token=<token>` 获取项目 JSON 或 SB3。
+## 唯一的例外：你已经拥有的令牌
 
-浏览器不能直接调用 `api.scratch.mit.edu`，因为它不发送 [CORS](/advanced/cors) 头，因此浏览器端代码需要 CORS 代理；服务器端代码（Node.js）不受 CORS 约束，可以直接调用。有关处理这一切的现成下载器，请参阅 [sb-downloader](https://github.com/forkphorus/sb-downloader)。
+Bilup 接受 URL 中的项目令牌：
+
+```
+https://com.bilup.org/123456789?token=abcdef
+```
+
+如果你持有该项目的有效令牌，这就是提供它的方式。Bilup 无法替你为未共享的项目取得令牌，也不会向 Scratch 索要你的凭据。不要把令牌粘进你要分享的链接；在有效期内它会授予对项目的访问权。
+
+## 给工具开发者
+
+Bilup 按 ID 加载项目时使用的顺序是：
+
+1. 通过公开镜像查询该 ID 的元数据。Bilup 先试 `https://trampoline.turbowarp.org/api/projects/<id>`，失败时回退到 `https://trampoline.turbowarp.xyz/api/projects/<id>`。
+2. 从响应中读取 `project_token`。
+3. 带上该令牌从项目主机抓取项目数据，例如 `https://projects.scratch.mit.edu/<id>?token=<token>`。
+
+如果第 1 步返回 404，Bilup 把该项目视为未共享并停止。它不会退回到未认证的下载，因为没有什么可下载的。
+
+浏览器工具必须能读取这两个响应。如果镜像或主机不允许跨源读取，即使服务器应答了，浏览器也会拦住响应；那是 [CORS](/advanced/cors)，与共享是两回事。服务端工具不受 CORS 约束，可以直接调用这些端点。
 
 ## 另请参阅
 
 - [协作](/editor/collaboration)
-- [Bilup 打包器](/packager/overview)
+- [嵌入](/advanced/embedding)
+- [Bilup Packager](/packager/overview)
 - [CORS](/advanced/cors)

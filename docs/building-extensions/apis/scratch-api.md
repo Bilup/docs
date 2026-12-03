@@ -65,6 +65,10 @@ Sandboxed extensions get a limited `Scratch`; the VM, renderer, and block utilit
 
 `SPRITE` (`'sprite'`) and `STAGE` (`'stage'`), used with a block's `filter`.
 
+### Scratch.BlockShape
+
+`ROUND`, `SQUARE`, and `HEXAGONAL`. Use one with a block's `blockShape` to override the outline that its `blockType` would normally give it. See [Assorted APIs](/building-extensions/assorted-apis#blockshape).
+
 ## Scratch.Cast
 
 Scratch-semantic conversions. Full detail on the [Utility APIs page](/building-extensions/apis/utility-apis).
@@ -152,17 +156,24 @@ await Scratch.openWindow(url);
 if (await Scratch.canRedirect(url)) { /* ... */ }
 await Scratch.redirect(url);
 
+// Files
+if (await Scratch.canDownload(url, 'data.csv')) { /* ... */ }
+await Scratch.download(url, 'data.csv');
+
 // Devices
 await Scratch.canRecordAudio();
 await Scratch.canRecordVideo();
 await Scratch.canReadClipboard();
 await Scratch.canNotify();
 await Scratch.canGeolocate();
+await Scratch.canEmbed(url);
 ```
+
+In a sandboxed extension these names still exist, so a shared code path does not crash, but the device checks all resolve to `false`, `Scratch.fetch` is a plain passthrough to `fetch`, and `Scratch.openWindow`, `Scratch.redirect`, and `Scratch.download` reject with an error.
 
 ## Translation
 
-`Scratch.translate` marks strings for translation:
+`Scratch.translate` marks strings for translation. Sandboxed and unsandboxed extensions both get it, with the same signature. Pass an object with `default` and `id` (and optionally `description`), plus the interpolation values:
 
 ```js
 const message = Scratch.translate({
@@ -172,9 +183,11 @@ const message = Scratch.translate({
 }, { name: args.NAME });
 ```
 
+Gallery extensions key their translations as `<extensionID>@<translationsID>`, and `Scratch.translate` looks up the part after the `@`.
+
 ## Editing Blockly directly
 
-For deep editor customization you can reach the global `ScratchBlocks` object. See the [GUI API](/api-reference/gui-api) for details.
+For deep editor customization you can reach the global `window.Blockly`, which is how the editor's own addons do it. `window.Blockly.getMainWorkspace()` returns the workspace. See the [GUI API](/api-reference/gui-api) for details.
 
 ## See also
 

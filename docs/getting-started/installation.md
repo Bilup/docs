@@ -5,39 +5,57 @@ sidebar_position: 2
 
 # Installation
 
-Bilup is free and open source. There is nothing to buy and, for the web version, nothing to install. You can use it three ways: in your browser, as a desktop app, or as a packaged standalone build of a single project.
+Bilup is free and open source. There is nothing to buy, and the web version needs no installation. You can use Bilup three ways: in a browser, as a desktop app, or through the packager that builds a standalone version of one project.
 
-## Use it on the web
+## Use Bilup on the web
 
-Open [com.bilup.org](https://com.bilup.org/) in any modern browser. The editor loads and you can start building right away. No account is required to create, edit, save to your computer, or open `.sb3` files.
+Open [com.bilup.org](https://com.bilup.org/) in a current browser. The site is the community app, and its editor is at [com.bilup.org/editor.html](https://com.bilup.org/editor.html). Both load the same build, so moving between building and browsing does not require a separate program.
 
-Sign in with a **Bilup Accounts account** when you want to:
+No account is required to create or edit a project, open an `.sb3` from disk, save one back to disk, use the built-in extensions, or package a project.
 
-- publish projects to the Bilup community,
-- follow people, comment, and appear on your profile,
-- sync your settings and themes across devices.
+## What needs an account
 
-You can do all of that later; you do not need it to start.
+Bilup Accounts is the sign-in for the community side of the site. It is separate from a Scratch account.
 
-### Saving your work
+| Task | Bilup Accounts account |
+| --- | --- |
+| Create and edit a project | Not required |
+| Open and save `.sb3` files on your computer | Not required |
+| Use the compiler, addons, themes, and built-in extensions | Not required |
+| Package a project | Not required |
+| Save a project to Bilup | Required |
+| Publish and share a project | Required |
+| Follow users, comment, and receive notifications | Required |
+| Wallet, daily rewards, and cosmetics | Required |
+| Sync settings across devices | Required |
 
-Without an account, use **File then Save to your computer** to download a `.sb3` file, and **File then Load from your computer** to open one again. With an account, **File then Save to Bilup** publishes the project to the community platform and keeps it in your account. See [Project management](/editor/project-management) for the full save and share flow.
+Signing in also enables **Save to Bilup**; uploading a project there does not publish it. Sharing is a separate step on the project page. See [Project management](/editor/project-management).
 
 ## Desktop app
 
-Bilup has a desktop application that runs the same editor in its own window instead of a browser tab. The desktop build adds conveniences that a web page cannot offer, such as multiple editor windows and native file handling. Download the current release from [github.com/Bilup/desktop/releases](https://github.com/Bilup/desktop/releases).
+The desktop app runs the same editor in an Electron window. It adds native handling of `.sb3`, `.sb2`, and `.sb` files, multiple editor windows, a library and extensions bundled for offline use, the built-in packager, crash reporting, and an update checker.
 
-The desktop app is optional. Every core feature is available on the web.
+The current version is **2.1.2**. Download it from [desktop.bilup.org](https://desktop.bilup.org/) or from [github.com/Bilup/desktop/releases](https://github.com/Bilup/desktop/releases).
 
-## Packaging a project
+| Platform | Packages |
+| --- | --- |
+| Windows 10 and later | NSIS installer, portable executable, Microsoft Store (AppX) |
+| macOS | Universal DMG for Apple Silicon and Intel, Mac App Store |
+| Linux | Debian package (`.deb`), AppImage, `tar.gz`, Snap |
 
-The [Bilup Packager](https://packager.bilup.org/) turns a single project into a standalone program you can distribute: an HTML file, a zip, or a native executable, all runnable without the editor. This is not an installer for Bilup itself; it is a build tool for the projects you make with it.
+The desktop app is optional. Every core editing feature is available on the web, and projects move between the two as ordinary `.sb3` files.
 
-You can open the current project directly in the packager from **File then Package project** (Ctrl+P). See the [Packager overview](/packager/overview) for options like offline builds, custom stage resizing, and commercial use.
+## Package a project
 
-## Browser support
+The [Bilup Packager](https://packager.bilup.org/) builds one project into something you can distribute: an HTML file or zip, or a desktop application for Windows, macOS, or Linux. It is a build tool for your projects, not an installer for Bilup itself.
 
-Bilup runs in current versions of Chrome, Edge, Firefox, and Safari. It needs JavaScript, WebGL, and the Web Audio API, all of which those browsers provide by default. If the stage will not render, check that hardware acceleration and WebGL are enabled in your browser settings.
+Open the current project in the packager from **File**, then **Package project** (`Ctrl+P`), or upload an `.sb3` on the packager site. The packager has its own runtime options, including dynamic stage resizing, a custom loading screen, code protection, and a custom icon and name. See the [Packager overview](/packager/overview).
+
+## Browser requirements
+
+Bilup runs in current versions of Chrome, Edge, Firefox, and Safari. It needs JavaScript, WebGL for the stage renderer, and the Web Audio API for sound.
+
+If the stage stays blank, or the editor reports that WebGL is unavailable, check that hardware acceleration and WebGL are enabled in the browser settings. Updating the graphics driver or trying another browser usually resolves it.
 
 ## Next steps
 
@@ -48,3 +66,4 @@ Bilup runs in current versions of Chrome, Edge, Firefox, and Safari. It needs Ja
 
 - [Packager overview](/packager/overview)
 - [Project management](/editor/project-management)
+- [Settings](/editor/settings)

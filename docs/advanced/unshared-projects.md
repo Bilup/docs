@@ -5,37 +5,61 @@ sidebar_position: 5
 
 # Unshared Projects
 
-Unshared projects on Scratch cannot be opened in Bilup, the packager, or any other third-party site. This is a Scratch restriction, not a Bilup one, and there is no way around it that keeps your account safe.
+An unshared project on Scratch cannot be opened by ID in Bilup. The runtime asks Scratch for the project data, Scratch refuses, and Bilup reports that the project is probably unshared. This is a Scratch restriction, not a Bilup setting.
 
 :::warning
-Any website other than scratch.mit.edu that asks for your Scratch password is a scam, even if it claims to let you open your unshared projects. You will have your account stolen. There are no exceptions to this rule.
+Any website other than scratch.mit.edu that asks for your Scratch password is a scam, even if it promises to open your unshared projects. There is no legitimate exception. Entering your password there gives the account away.
 :::
 
-## Why this happens
+The editor also shows this message when a lookup fails:
 
-Downloading a project from the Scratch API requires a temporary "project token". For unshared projects, that token can only be obtained by the project's owner, and it expires after a few minutes. Even if you are signed in to Scratch in the same browser, Bilup cannot read that token, so it cannot download the project data.
+> Unshared projects are no longer visible.
 
-This was a deliberate change by the Scratch Team to make unshared projects actually private. Before it, "unshared" projects were effectively public to anyone who knew the ID, which was a real privacy problem given how many contain personal information. Securing them was the right call.
+It adds: *"If the project was shared recently, this message may appear incorrectly for a few minutes."* If you just shared a project, wait a little before assuming it is broken.
+
+## Why it happens
+
+Scratch does not serve project data to anonymous requests without a **project token**. For a shared project, Bilup can look up the project's metadata and read the token from it, then load the project file with that token. For an unshared project the metadata lookup fails, so there is no token and no data.
+
+Being signed in to Scratch in the same browser does not help. Bilup runs on `com.bilup.org`, not `scratch.mit.edu`; it has no access to your Scratch cookies, and it does not ask for your password. The only party that can obtain a token for an unshared project is Scratch itself, for its owner.
+
+This is deliberate. Before tokens, an unshared project was effectively public to anyone who knew its ID, which leaked a lot of unfinished and personal work.
 
 ## What to do instead
 
-**Testing your own project.** In the Scratch editor use File, then Save to your computer to download the `.sb3`, then open it in Bilup with File, then Load from your computer. Many people work primarily in Bilup and upload the finished `.sb3` back to Scratch. Keep backups when you do this.
+**Open your own file.** In the Scratch editor, use **File → Save to your computer** to download the `.sb3`, then open it in Bilup with **File → Load from your computer**. Work in Bilup and upload the result back to Scratch when you are ready. Keep a copy of the file; a browser tab is not a backup.
 
-**Collaborating.** Share the project on Scratch. It is fine to share unfinished work. If you want live editing with others, Bilup also has built-in [collaboration](/editor/collaboration) that does not depend on Scratch at all.
+**Share the project.** Sharing unfinished work is allowed. Once shared, the normal ID lookup works and the project opens in Bilup.
 
-**Embedding.** Share the project on Scratch, or download the `.sb3` and use the [Bilup Packager](/packager/overview) to turn it into a standalone file you [can embed](/packager/embedding).
+**Collaborate without Scratch.** Bilup has built-in [live collaboration](/editor/collaboration) that does not depend on Scratch accounts or project IDs. It is still alpha, so keep restore points.
+
+**Embed or package.** Share the project first, or download the `.sb3` and use the [Packager](/packager/overview) to build a standalone file you [can embed](/packager/embedding). An unshared project cannot be embedded by ID, because the embed player uses the same lookup.
+
+## The one exception: a token you already have
+
+Bilup accepts a project token in the URL:
+
+```
+https://com.bilup.org/123456789?token=abcdef
+```
+
+If you have a valid token for that project, this is how you supply it. Bilup cannot obtain one for an unshared project on your behalf, and it will not ask Scratch for your credentials. Do not paste a token into a link you share; it grants access to the project while it is valid.
 
 ## For tool developers
 
-This section is for people building their own Scratch-related tools. To download a shared project you first fetch its metadata to get a project token, then use that token to fetch the data:
+The sequence Bilup uses for a project loaded by ID is:
 
-1. `GET https://api.scratch.mit.edu/projects/<id>` and read the `project_token` field.
-2. `GET https://projects.scratch.mit.edu/<id>?token=<token>` for the project JSON or SB3.
+1. Look up metadata for the ID through a public mirror. Bilup tries `https://trampoline.turbowarp.org/api/projects/<id>` and falls back to `https://trampoline.turbowarp.xyz/api/projects/<id>`.
+2. Read `project_token` from the response.
+3. Fetch the project data from the project host with that token appended, for example `https://projects.scratch.mit.edu/<id>?token=<token>`.
 
-Browsers cannot call `api.scratch.mit.edu` directly because it does not send [CORS](/advanced/cors) headers, so browser-side code needs a CORS proxy; server-side code (Node.js) is not subject to CORS and can call it directly. For a ready-made downloader that handles all of this, see [sb-downloader](https://github.com/forkphorus/sb-downloader).
+If step 1 returns 404, Bilup treats the project as unshared and stops. It does not fall back to an unauthenticated download, because there is nothing to download.
+
+A browser tool has to be able to read both responses. If a mirror or host does not allow cross-origin reads, the browser blocks the response even though the server answered; that is [CORS](/advanced/cors), and it is a separate problem from sharing. A server-side tool is not subject to CORS and can call the endpoints directly.
 
 ## See also
 
 - [Collaboration](/editor/collaboration)
+- [Embedding](/advanced/embedding)
 - [Bilup Packager](/packager/overview)
 - [CORS](/advanced/cors)

@@ -5,68 +5,103 @@ sidebar_position: 2
 
 # JavaScript and the Compiler
 
-JavaScript shows up in Bilup in three ways: a **compiler** that turns your blocks into JavaScript automatically for speed, the **Patching extension** that gives you `js (...)` blocks to run your own JavaScript from inside a project, and the **extension system** for writing full blocks of your own in JavaScript. This page covers all three.
+JavaScript appears in Bilup in three places: the **compiler**, which turns blocks into JavaScript automatically; the **Patching extension**, which runs snippets you write inside a project; and **extensions**, which add blocks written in JavaScript. This page covers the first two and the globals behind them.
 
 ## The compiler
 
-Every time a project runs, Bilup compiles your scripts into JavaScript that the browser can run directly, instead of interpreting the blocks one at a time. This is the main reason projects run much faster in Bilup than in vanilla Scratch. It happens automatically, there is nothing to turn on, and the results are identical to how the blocks would behave in Scratch (aside from being faster).
+Bilup compiles each script the first time it runs, then keeps the compiled form. This is why the same project runs much faster than in Scratch. The compiler is on by default, and a brief pause when a script first fires is the compile happening once.
 
-A script is compiled the first time it runs. If a project seems to pause briefly the first time a script fires, that is compilation happening once; it does not repeat.
+You rarely need to think about it. Two cases are worth knowing:
 
-You almost never need to think about the compiler. The two times you might:
+- **Debugging a difference from Scratch.** Turn the compiler off to see whether it is responsible. See [Disable Compiler](/advanced/disable-compiler).
+- **Reading the output.** The generated code has no formatting, no comments, and names like `b0`. It is useful for checking what a block does, not for learning JavaScript.
 
-- **Debugging a compiler bug.** If a script behaves differently in Bilup than in Scratch, you can turn the compiler off to check whether the compiler is at fault. See [Disable Compiler](/advanced/disable-compiler).
-- **Looking at the generated code** (see below).
-
-## Running JavaScript from inside a project
-
-The [**Patching extension**](/extensions/patching) adds blocks that run JavaScript you write directly in the project:
-
-- a **reporter** `js (...)` that returns the value of a JavaScript expression,
-- a **boolean** `js (...)` for conditions, and
-- a **command** `js (...)` that runs a statement.
-
-Because the JavaScript is spliced into the compiled output, these blocks only work while the compiler is on; with the compiler disabled they throw "Patching blocks require the compiler". This is the direct "paste some JavaScript" path, and like any code that runs on the page, only run JavaScript you understand.
-
-## Writing your own blocks in JavaScript
-
-If you need more than an inline expression (to call a web API, use a browser feature, or add reusable blocks of your own), write an **unsandboxed extension**. Unsandboxed extensions run in the same context as the editor and have full access to the VM, the renderer, and normal browser APIs like `fetch` and `localStorage`.
-
-This is a real programming task, not a block. The full guide is in [Building Extensions](/building-extensions/introduction), and the specifics of the unsandboxed environment are in [Unsandboxed Extensions](/building-extensions/unsandboxed). You can load an extension from a URL with the [`extension` URL parameter](/advanced/url-parameters#extension):
-
-```
-https://com.bilup.org/?extension=https://example.com/extension.js
-```
-
-:::warning
-Unsandboxed extensions run with full access to the page. Only load extensions from sources you trust. A malicious extension can do anything your browser can do.
-:::
-
-## Viewing the generated JavaScript
-
-The JavaScript Bilup generates is **not meant to be read or edited by humans**. It is optimized for speed and compatibility, not readability. For example, reading a list item might compile to `(b1.value[(b0.value | 0) - 1] ?? "")`, where `b0` and `b1` are internal variable names. There is no formatting and no comments.
-
-If you still want to see it, open your browser's JavaScript console and run this before starting the project:
+To log it, run this in the console before the scripts you care about start:
 
 ```js
 vm.enableDebug();
 ```
 
-The compiled JavaScript for each script is then logged to the console as it compiles. To turn logging back off:
+Each compiled script is logged as it compiles. Stop with `vm.disableDebug()`; scripts compiled earlier are not logged again until they recompile.
+
+## Running JavaScript from a project
+
+The [Patching extension](/extensions/patching) adds three blocks, all spelled `js (...)`:
+
+| Block | Type | Use |
+| --- | --- | --- |
+| `js (1 * 3)` | Reporter | Evaluates an expression and reports it. |
+| `js (1 === 1)` | Boolean | Evaluates an expression as a condition. |
+| `js (console.log("hello"))` | Command | Runs statements for their side effects. |
+
+Load it from **Add Extension → Patching**. The code is placed into the compiled script, so the compiler must be on; with it off the blocks throw `Patching blocks require the compiler`.
+
+The code runs in the scope of the compiled script, where these names exist:
+
+| Name | What it is |
+| --- | --- |
+| `target` | The sprite or stage running the script. |
+| `runtime` | The runtime: stage size, targets, global state. |
+| `stage` | The stage target. |
+| `thread` | The current thread (advanced). |
+
+So a reporter containing `target.x` reports the sprite's x position, and a command containing `console.log(runtime.stageWidth)` prints the stage width. The command form accepts several statements separated by semicolons; the reporter and boolean forms expect one expression and do not allow `return`.
+
+## The console
+
+Every page that runs a project sets `window.vm`, so `vm` works in the browser console. Open the developer tools (`F12` in most browsers, or the browser's menu), choose **Console**, and try:
 
 ```js
-vm.disableDebug();
+vm.greenFlag();
+vm.stopAll();
+vm.setFramerate(60);
+vm.setTurboMode(true);
+vm.runtime.stageWidth;
+vm.runtime.targets.map(t => t.getName());
 ```
 
-If you are trying to **learn** how a Scratch project would look as JavaScript, the compiler output is the wrong tool. Use a project-to-JavaScript converter like [Leopard](https://leopardjs.com/) instead, which produces clean, readable code.
+In the desktop app, open **View → Toggle Developer Tools**.
 
-## Packaging with custom code
+`vm` is live: a change takes effect immediately, and there is no undo.
 
-To ship a project as a standalone HTML file or app, use the [Bilup Packager](/packager/overview). The packager bundles the compiled runtime with your project so it runs anywhere, no editor required.
+## What is actually global
+
+| Global | When it exists | What it is |
+| --- | --- | --- |
+| `vm` / `window.vm` | Once the VM is attached | The running `VirtualMachine`. |
+| `Scratch` | After an unsandboxed extension loads | The extension API object. |
+| `Scratch.vm` | With `Scratch` | The same VM. |
+| `Scratch.renderer` | With `Scratch` | The `RenderWebGL` instance. |
+| `Scratch.renderer.canvas` | With `Scratch` | The WebGL canvas. |
+| `Scratch.gui` | With `Scratch` | `getBlockly()`, `getBlocklyEagerly()`, `wm`, `git`. |
+| `Scratch.translate` | With `Scratch` | Translation helper. |
+| `ScratchBlocks` | When the editor workspace loads | The Blockly instance. |
+
+Two names people expect do **not** exist: `Scratch.canvas` (use `Scratch.renderer.canvas`) and `Scratch.addons` (addons have no global API object).
+
+`Scratch` is assigned only while an unsandboxed extension loads, and stays afterwards. If you have not loaded one, use `vm`.
+
+## Security
+
+There is no sandbox around JavaScript on the editor page.
+
+Patching code, an unsandboxed extension, and a console snippet all run in the same page as the editor. That page has your Bilup session, settings in local storage, the project, and network access with your cookies. Any of them can read or change all of it.
+
+Bilup warns before running project JavaScript. A project with patching blocks shows **This project contains JavaScript patching blocks.** followed by: *"JavaScript patching runs with full access to Bilup. It could steal your login session, take over your account, read or change projects and settings, or run other malicious code. Only continue if you trust this project's author."*
+
+- Treat a `js (...)` block, an extension URL, and a console snippet as the same thing: code you are choosing to run.
+- Do not paste snippets from strangers. "Paste this to unlock X" is a common attack.
+- `Scratch.canFetch`, `Scratch.canOpenWindow`, and the other `can*` helpers ask the security manager for consent. They are not a sandbox; code that ignores them is not stopped.
+
+An extension is easier to audit than a pile of `js (...)` blocks because its code lives in one file. Either way, it runs with full access.
+
+## Packaging
+
+The [Packager](/packager/overview) bundles the compiled runtime with a project, so compiler-dependent code keeps working outside the editor. It is not a security boundary: the same JavaScript runs in the packaged page.
 
 ## See also
 
 - [Patching extension](/extensions/patching)
 - [Disable Compiler](/advanced/disable-compiler)
+- [Unsandboxed extensions](/building-extensions/unsandboxed)
 - [Building Extensions](/building-extensions/introduction)
-- [URL Parameters](/advanced/url-parameters)

@@ -1,33 +1,33 @@
 ---
-title: 音频 API
+title: Audio API
 sidebar_position: 4
 ---
 
-# 音频 API
+# Audio API
 
-Bilup 通过 scratch-audio 引擎播放声音。[非沙箱扩展](/building-extensions/unsandboxed)在 `util.runtime.audioEngine` 访问它（等价于 `Scratch.vm.runtime.audioEngine`）。
+Bilup 通过 scratch-audio 引擎播放声音。[非沙箱扩展](/building-extensions/unsandboxed)通过 `util.runtime.audioEngine` 访问它（等价于 `Scratch.vm.runtime.audioEngine`）。
 
-引擎构建在浏览器的 [Web Audio API](https://developer.mozilla.org/zh-CN/docs/Web/API/Web_Audio_API) 之上。在某些浏览器（特别是移动 Safari）上，音频上下文在用户与页面交互之前保持挂起状态。
+该引擎建立在浏览器的 [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) 之上。在某些浏览器上（尤其是移动版 Safari），音频上下文会一直挂起，直到用户与页面交互。
 
 ```js
 playSomething(args, util) {
   const audioEngine = util.runtime.audioEngine;
-  if (!audioEngine) return; // 无头或未就绪
+  if (!audioEngine) return; // headless or not ready
   // ...
 }
 ```
 
 ## AudioEngine
 
-| 成员 | 描述 |
+| 成员 | 说明 |
 |:--|:--|
-| `audioEngine.currentTime` | 音频时间线中的当前位置（秒）。 |
-| `audioEngine.inputNode` | 所有内容连接进去的主 `GainNode`。 |
-| `audioEngine.EFFECT_NAMES` | 支持的效果名：`{ pitch: 'pitch', pan: 'pan' }`。 |
-| `audioEngine.decodeSoundPlayer(sound)` | 将音频数据解码为 `SoundPlayer`。返回 Promise。`sound` 是 `{ data: ArrayBuffer }`。 |
-| `audioEngine.createEffectChain()` | 创建用于音调/平衡处理的 `EffectChain`。 |
+| `audioEngine.currentTime` | 音频时间轴上的当前位置（秒）。 |
+| `audioEngine.inputNode` | 所有内容都连接到的主 `GainNode`。 |
+| `audioEngine.EFFECT_NAMES` | 支持的特效名称：`{ pitch: 'pitch', pan: 'pan' }`。 |
+| `audioEngine.decodeSoundPlayer(sound)` | 把音频数据解码为 `SoundPlayer`。返回一个 Promise。`sound` 是 `{ data: ArrayBuffer }`。 |
+| `audioEngine.createEffectChain()` | 创建用于音高/声道处理的 `EffectChain`。 |
 | `audioEngine.createBank()` | 创建 `SoundBank`（角色管理自己声音的方式）。 |
-| `audioEngine.getLoudness()` | 当前麦克风响度，0 到 100。第一次调用请求麦克风权限。 |
+| `audioEngine.getLoudness()` | 当前麦克风响度，0 到 100。首次调用会请求麦克风权限。 |
 
 ## SoundPlayer
 
@@ -35,46 +35,47 @@ playSomething(args, util) {
 
 ```js
 const player = await audioEngine.decodeSoundPlayer({ data: arrayBuffer });
-player.connect(audioEngine); // 路由到输出
+player.connect(audioEngine); // route to output
 player.play();
-player.once('stop', () => { /* 完成 */ });
-player.stop(); // 带短淡出停止
+player.once('stop', () => { /* finished */ });
+player.stop(); // stops with a short fade
 ```
 
-| 成员 | 描述 |
+| 成员 | 说明 |
 |:--|:--|
 | `player.play()` | 开始播放。 |
-| `player.stop()` | 带短淡出停止。 |
-| `player.stopImmediately()` | 无淡出停止。 |
-| `player.connect(target)` | 路由到引擎或效果链。 |
+| `player.stop()` | 以短暂淡出停止。 |
+| `player.stopImmediately()` | 停止，不做淡出。 |
+| `player.connect(target)` | 接入引擎或特效链。 |
 | `player.isPlaying` | 当前是否正在播放。 |
 | `player.on('play' / 'stop', fn)` | 播放事件。 |
-| `player.dispose()` | 完成后释放资源。 |
+| `player.dispose()` | 用完后释放资源。 |
 
 ## EffectChain
 
-对通过它的任何内容应用音调和平衡。只有两种效果；音量是声音播放器的属性，不是这里的效果。
+对经过它的任何内容应用特效。链携带 `pitch`、`pan` 和 `volume`；`audioEngine.EFFECT_NAMES` 只声明前两个，但 `chain.set('volume', ...)` 的工作方式相同。
 
 ```js
 const chain = audioEngine.createEffectChain();
-chain.set('pitch', 120); // +1 个八度（10 个单位 = 1 个半音）
-chain.set('pan', -100);  // 完全左
+chain.set('pitch', 120); // +1 octave (10 units = 1 semitone)
+chain.set('pan', -100);  // full left
 
 player.connect(chain);
 chain.connect(audioEngine);
 ```
 
-| 成员 | 描述 |
+| 成员 | 说明 |
 |:--|:--|
-| `chain.set('pitch', value)` | 音调，每个半音 10 个单位。 |
-| `chain.set('pan', value)` | 平衡，从 -100（左）到 100（右）。 |
-| `chain.clear()` | 重置效果。 |
-| `chain.connect(target)` | 路由到引擎或另一个节点。 |
+| `chain.set('pitch', value)` | 音高，以每半音 10 为单位。 |
+| `chain.set('pan', value)` | 声道，从 -100（左）到 100（右）。 |
+| `chain.set('volume', value)` | 以百分比表示的音量，`100` 表示不变。 |
+| `chain.clear()` | 重置特效。 |
+| `chain.connect(target)` | 接入引擎或另一个节点。 |
 | `chain.dispose()` | 释放资源。 |
 
 ## 播放角色自己的声音
 
-每个角色在 `util.target.sprite.soundBank` 有一个声音库，它以该角色的效果播放声音：
+每个角色在 `util.target.sprite.soundBank` 处有一个声音库，它会应用该角色的特效来播放声音：
 
 ```js
 playFirstSound(args, util) {
@@ -92,14 +93,14 @@ playFirstSound(args, util) {
 getMic(args, util) {
   const audioEngine = util.runtime.audioEngine;
   try {
-    return audioEngine.getLoudness(); // 0 到 100
+    return audioEngine.getLoudness(); // 0 to 100
   } catch (e) {
-    return 0; // 权限被拒绝或没有麦克风
+    return 0; // permission denied or no microphone
   }
 }
 ```
 
-## 另请参阅
+## 另见
 
 - [VM API](/building-extensions/apis/vm-api)
 - [Scratch 对象 API](/building-extensions/apis/scratch-api)

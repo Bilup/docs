@@ -5,80 +5,105 @@ sidebar_position: 2
 
 # 專案結構
 
-Bilup 是一個多倉庫工作區。每個包都是自己的 Git 簽出，它們作為同一個父目錄中的同級放置，以便相互連結。父目錄本身不是一個倉庫。
+Bilup 是多倉庫工作區。每個套件都是獨立的 Git 簽出，作為同級目錄放在同一個父目錄下，這樣才能連結。父目錄本身不是倉庫，也沒有 workspace 清單。
 
 ```
 bilup/
-├── scratch-gui/       # 編輯器 + 社群站點（同一個 webpack 建置）
-├── scratch-vm/        # 執行時和編譯器；積木在這裡定義
-├── scratch-blocks/    # 積木編輯器（Blockly 分叉）
-├── scratch-render/    # WebGL 舞臺渲染器
-├── scratch-paint/     # 造型和背景編輯器
-├── scratch-audio/     # Web Audio 播放
-├── packager/          # 獨立專案打包器
-├── unpackager/        # 打包器的逆向
-├── api/               # 社群平臺後端
-├── desktop/           # 編輯器的桌面包裝
-└── docs/              # 本文件站點（Docusaurus）
+├── scratch-gui/       # editor + community site (one webpack build)
+├── scratch-vm/        # runtime, blocks, compiler
+├── scratch-render/    # WebGL stage renderer
+├── scratch-paint/     # costume and backdrop editor
+├── scratch-blocks/    # block workspace (Blockly fork)
+├── extensions/        # extension gallery
+├── packager/          # standalone project packager
+├── desktop/           # Electron desktop app
+├── desktop-extras/    # PeerJS signalling CLI for LAN collaboration
+├── website/           # marketing site
+├── api/               # community backend (Go)
+├── accounts-api/      # Bilup Accounts backend (Go)
+└── docs/              # this documentation site
 ```
 
-## 各包
+## 各個套件
 
-Scratch 被拆分為分別實現應用一部分的包。Bilup 分叉了其中幾個。
+- **scratch-gui** 實作介面、Redux store、外掛、主題引擎和社群網站。大部分工作都在這裡。一次 webpack 建置產出所有頁面。
+- **scratch-vm** 執行專案。它包含積木定義（`src/blocks/`）、擴充功能（`src/extensions/`）、執行環境（`src/engine/`）和編譯器（`src/compiler/`）。
+- **scratch-render** 繪製舞臺：角色、畫筆、文字氣泡和碰撞查詢。變數監視器這類疊加層由 scratch-gui 繪製，不是 scratch-render。
+- **scratch-blocks** 是積木面板和工作區。修改其 `core/` 目錄下的內容需要用 Closure 重新編譯；見[建置與執行](/contributing/building-running)。
+- **scratch-paint** 是造型和背景編輯器。它有獨立的 reducer，掛載為 `scratchPaint`。
+- **desktop** 用 Electron 包裝編輯器，增加原生檔案處理，並為離線使用打包函式庫和擴充功能。
 
-- **scratch-gui** 實現大部分介面（選單欄、角色列表、標籤頁），將它們組合在一起，並且是外掛所在的地方。它是一組 React 元件加上一個 Redux store。Bilup 獨有的，同一個建置還提供社群站點。
-- **scratch-vm** 執行專案。它持有積木定義（`src/blocks/scratch3_*.js`）、擴充功能（`src/extensions/`）以及將積木變成 JavaScript 的編譯器（`src/compiler/`）。
-- **scratch-render** 繪製舞臺：角色、畫筆、文本氣泡和"碰到"等碰撞積木。注意變數監視器等覆蓋層由 scratch-gui 繪製，而不是 scratch-render。
-- **scratch-blocks** 是積木區和工作區，Google Blockly 的一個分叉。其 `core/` 目錄下的編輯需要 Closure 重新編譯（請參閱[建置與執行](/contributing/building-running)）。
-- **scratch-paint** 是造型和背景編輯器。
-- **scratch-audio** 處理聲音播放。
-
-另外兩個支援包作為 npm 依賴而不是本地簽出引入，但您會看到它們的引用：**scratch-parser**（驗證 sb2/sb3 檔案）和 **@turbowarp/scratch-storage**（用於下載資產的 fetch 抽象）。
+音效播放來自 `scratch-audio`，它是依賴而不是這裡的同級簽出。`scratch-parser` 和 `@bilup/scratch-storage` 同理。
 
 ## scratch-gui 內部
 
-scratch-gui 是大多數編輯器工作發生的地方。重要的源目錄：
-
 ```
 scratch-gui/src/
-├── components/    # 展示性 React 元件（foo/foo.jsx + foo.css）
-├── containers/    # 圍繞元件的 Redux 連線包裝
-├── reducers/      # Redux reducer，每個狀態切片一個檔案
-├── lib/           # 共享服務層、HOC、主題、持久化
-├── addons/        # 外掛系統（設定儲存、視窗系統、外掛）
-├── playground/    # webpack 入口點（編輯器、播放器、社群、嵌入、...）
-└── community/     # 社群單頁應用
+├── components/    # presentation React components (foo/foo.jsx + foo.css)
+├── containers/    # Redux-connected wrappers around components
+├── reducers/      # Redux reducers, one file per slice
+├── lib/           # service layer, HOCs, themes, persistence
+├── addons/        # addon framework, settings store, window system
+├── community/     # the community single-page app
+├── playground/    # webpack entry points
+├── css/           # global styles
+├── generated/     # generated files
+├── examples/      # example integrations
+└── index.js       # public exports for the library build
 ```
 
-- `components/` 持有純 UI。每個元件是一個帶 `.jsx` 和匹配 CSS 模組的資料夾。
-- `containers/` 將元件連線到 Redux store。請參閱[容器模式](/internals/containers)。
-- `reducers/` 是 Redux 狀態。請參閱[狀態管理](/internals/state)。
-- `lib/` 是最大的目錄：`lib/components/` 下的高階元件、`lib/themes/` 下的主題引擎、`lib/persistence/` 下的專案持久化，加上編輯器與社群站點都使用的 Bilup 服務層 `lib/community/` 和 `lib/rotur/`。
-- `addons/` 是外掛框架，從 Scratch Addons 移植。請參閱[外掛系統](/internals/addons-system)。
+- `components/` 存放 UI。每個元件通常是一個資料夾，包含一個 `.jsx` 和配套的 CSS module。
+- `containers/` 把元件連接到 Redux 和 VM。見[容器模式](/internals/containers)。
+- `reducers/` 是 Redux 狀態。見[狀態管理](/internals/state)。
+- `lib/` 存放高階元件（`lib/components/`）、主題引擎（`lib/themes/`）、專案持久化（`lib/persistence/`）、協作（`lib/collaboration/`）、git（`lib/git/`），以及 Bilup 層 `lib/community/` 和 `lib/rotur/`。
+- `addons/` 是外掛框架。見[外掛系統](/internals/addons-system)。
 
-建置產生幾個入口點，定義在 `src/playground/` 下：`editor`、`player`、`community`、`fullscreen`、`embed`、`addons` 和 `credits`。路由被處理為 `/editor` 提供編輯器，`/embed.html` 提供嵌入播放器，`/project/*` 和 `/explore` 等客戶端路由提供社群應用。
+## 建置入口
 
-## 各包如何連結
+webpack 設定為每個頁面定義一個入口。每個入口在 `build/` 中產出一個 HTML 檔案：
 
-開發期間引擎包不是從 npm 獲取的。它們從本地簽出 symlink 連結，因此例如 scratch-vm 的更改會出現在編輯器中而無需重新發佈。scratch-gui 在其 `pnpm.overrides` 中宣告這些連結並暴露一個輔助指令碼：
+| 入口 | 輸出 | 用途 |
+| --- | --- | --- |
+| `src/playground/editor.jsx` | `editor.html` | 編輯器 |
+| `src/playground/community.jsx` | `index.html` | 根路徑的社群網站 |
+| `src/playground/player.jsx` | `player.html` | 播放器 |
+| `src/playground/fullscreen.jsx` | `fullscreen.html` | 全螢幕播放器 |
+| `src/playground/embed.jsx` | `embed.html` | 嵌入播放器 |
+| `src/playground/addon-settings.jsx` | `addons.html` | iframe 中的外掛設定 |
+
+生產建置還會產生 `dist/scratch-gui.js`，這是一個由 `src/index.js` 建置的 UMD 函式庫。該入口匯出預設的 `GUI`、`AppStateHOC`、各個 reducer 和模式輔助函式，用於把編輯器嵌入另一個應用程式。
+
+路由是建置約定的一部分。開發伺服器把 `/` 和 `/editor` 重寫到 `editor.html`，把 `/embed` 重寫到 `embed.html`。生產環境裡社群包處理 `/`，重定向到 `/editor.html`。`functions/` 目錄存放 Cloudflare Pages Functions，用於部署網站的路由和中間件。
+
+## 套件的連結方式
+
+開發期間引擎套件可以來自 npm 風格的 GitHub 依賴，也可以來自本機簽出。`scratch-gui` 指向 `github:Bilup/scratch-vm#develop-builds` 這類分支，所以全新安裝不需要同級副本也能工作。
+
+要使用本機副本，在 `scratch-gui` 中執行連結腳本：
 
 ```bash
 pnpm run link
-# 執行：pnpm link ../scratch-vm ../scratch-blocks ../scratch-render ../scratch-paint
 ```
 
-這意味著您的目錄佈局很重要：引擎包必須是 scratch-gui 的同級，如上所示。
+腳本本身執行：
 
-## Bilup 專用服務
+```bash
+npm link scratch-vm scratch-blocks scratch-render scratch-paint
+```
 
-兩個部分根本不是 Scratch 或 TurboWarp 程式碼：
+這意味著在 pnpm 簽出裡 npm 也必須可用。這些套件必須是同級目錄，且目錄名完全一致。如果後續安裝重置了連結，再執行一次腳本。
 
-- **api** 是社群後端（帳戶、專案、評論、通知、設定同步）。它用 Go 編寫，將資料儲存為扁平 JSON，對專案 blob 使用 Cloudflare R2。前端在 `https://api.bilup.org/api` 與它通訊。
-- 身分和社交功能透過 **Bilup Accounts** 執行。登入將 Bilup Accounts 令牌換成 Bilup 會話；社交功能（帖子、點贊、關注）轉到 `https://api.accounts.bilup.org`。
+## Bilup 獨有的服務
 
-您不需要兩者都執行來參與編輯器本身的工作。它們在做社群站點時才有意義。
+有兩個後端不是 Scratch 或 TurboWarp 程式碼：
+
+- **api** 是社群後端：帳號、專案、留言、通知、設定同步。它把資料存成扁平 JSON，用 Cloudflare R2 存放專案 blob，並用位於 `git.bilup.org` 的 Gitea 處理倉庫、fork 和拉取請求。前端透過 `https://api.bilup.org/api` 呼叫它。
+- **accounts-api** 是位於 `accounts.bilup.org` 的 Bilup Accounts，基於 Rotur：資料、頭像、權杖、權限、每日獎勵、裝飾和禮物。社交呼叫發往 `https://api.accounts.bilup.org`。
+
+開發編輯器不需要執行其中任何一個。它們在你處理社群網站或帳號功能時才相關。各自的 README 說明安裝步驟。
 
 ## 另請參閱
 
 - [建置與執行](/contributing/building-running)
 - [內部概覽](/internals/overview)
+- [部署](/contributing/deploying)

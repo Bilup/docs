@@ -5,149 +5,134 @@ sidebar_position: 4
 
 # 嵌入
 
-您可以使用標準 `<iframe>` 將 Bilup 專案嵌入到任何網站中。嵌入只顯示舞臺和控制元件，沒有編輯器環繞。
+嵌入是沒有編輯器的播放器：一個舞臺、綠旗和停止控制項、一個全螢幕按鈕，除此之外什麼都沒有。用 `<iframe>` 把它放到頁面上。
 
 ```html
 <iframe
-  src="https://com.bilup.org/414716080/embed"
+  src="https://com.bilup.org/123456789/embed"
   width="482"
   height="412"
-  frameborder="0"
-  scrolling="no"
+  style="border: 0;"
+  allow="autoplay; fullscreen"
   allowfullscreen
 ></iframe>
 ```
 
-將 `414716080` 替換為您的專案 ID。您可以選擇任意寬度和高度；播放器會自動調整大小。`482x412` 的 iframe 以不變形的 `480x360` 渲染舞臺（額外 52 畫素為控制欄留出空間）。嵌入具有透明背景，並在瀏覽器允許時提供全屏按鈕。
+把 `123456789` 換成數字形式的 Scratch 專案 ID。`/ID/embed` 路徑由社群應用程式提供，它會把請求轉送給嵌入播放器，並把 ID 放在片段裡（`/embed#123456789`）。片段形式載入的是同一個專案，所以下面兩個都可以：
 
-## Scratch 和 Bilup 專案
+```
+https://com.bilup.org/123456789/embed
+https://com.bilup.org/embed#123456789
+```
 
-URL 中的 ID 可以是兩種專案之一：
-
-- **Scratch 專案 ID**（純數字，如 `414716080`）嵌入在 Scratch 上共享的專案。
-- **Bilup 社群專案 ID**（如 `p1784079025833421000VYnQRa`）嵌入在 Bilup 社群網站上共享的專案。這是專案頁面 URL 中的 ID，`https://com.bilup.org/project/p1784079025833421000VYnQRa`。
+對於你自己代管的檔案，跳過 ID，改為給嵌入傳 `project_url`：
 
 ```html
-<iframe src="https://com.bilup.org/p1784079025833421000VYnQRa/embed"></iframe>
+<iframe
+  src="https://com.bilup.org/embed.html?project_url=https%3A%2F%2Fexample.com%2Fproject.sb3"
+  width="482"
+  height="412"
+  style="border: 0;"
+  allow="autoplay; fullscreen"
+  allowfullscreen
+></iframe>
 ```
 
-兩者使用相同的 `/embed` 路徑、引數和下文描述的 postMessage API。
+主機應傳送 `Access-Control-Allow-Origin` 標頭。如果直接抓取失敗，Bilup 會透過自己的同源 `/api/proxy` 端點重試該檔案，這讓許多 `project_url` 連結在不支援 CORS 的主機上也能用。這個回退是給專案檔案用的，而且可能受限流影響；支援 CORS 的主機更穩妥。見 [CORS](/advanced/cors)。
 
-::::note
-未共享的專案無法嵌入。請先分享專案，或者使用[Bilup 打包器](/packager/overview)打包後[嵌入打包檔案](/packager/embedding)。請參閱[未共享專案](/advanced/unshared-projects)。
-::::
+Bilup 社群網站上的專案由網站自己用 `embed.html?platform_project=<id>` 嵌入。該 URL 由社群應用程式產生，對第三方來說不是穩定的介面。如果你需要為社群專案提供長期的嵌入，請下載 `.sb3`，用支援 CORS 的方式代管，或者透過 [Packager](/packager/overview)執行它。
 
-## URL 引數
+## 尺寸
 
-所有[標準 URL 引數](/advanced/url-parameters)都適用於嵌入，另外還有幾個僅適用於嵌入的引數。
+舞臺預設是 480x360。`482x412` 的框架按原始尺寸顯示它，剩下約 50 像素的高度給控制列，水平方向還有一點餘量。用 `border: 0` 時，多出來的寬度是選用的；`480x410` 是剛好貼合。你可以用任何尺寸，因為舞臺會縮放以配合框架並保持寬高比。
 
-| 引數 | 作用 |
-|-----------|--------------|
-| `autoplay` | 專案載入後自動點選綠旗。 |
-| `settings-button` | 在嵌入中新增進階設定按鈕。 |
-| `fullscreen-background` | 設定全屏背景顏色。將 `#` 轉義為 `%23`。 |
-| `addons` | 啟用特定外掛（見下文）。 |
+如果舞臺大小不是 4:3，框架仍然可用，但黑邊會變。專案載入完成後，嵌入會把真實大小報告給父頁面：
+
+```js
+window.addEventListener('message', event => {
+  if (!event.data || event.data.type !== 'mw:stage-size') return;
+  console.log(event.data.width, event.data.height);
+});
+```
+
+你可以用這則訊息來設定 iframe 的大小，例如當專案使用了[自訂舞臺大小](/advanced/custom-stage-size)時。
+
+要讓框架填滿容器，把它包進一個寬高比盒子：
 
 ```html
-<iframe src="https://com.bilup.org/15832807/embed?autoplay&settings-button"></iframe>
-```
-
-聲音積木可能直到使用者與專案互動（例如點選）後才會播放。這是瀏覽器限制，不是 Bilup 可以繞過的，因此 autoplay 無法在載入時強制播放音訊。
-
-### 嵌入中的外掛
-
-嵌入預設不啟用任何外掛。`addons` 引數接受逗號分隔的外掛 ID 列表：
-
-```
-https://com.bilup.org/15832807/embed?addons=pause,gamepad,mute-project
-```
-
-嵌入中有用的外掛包括：
-
-- `pause`（暫停按鈕）
-- `mute-project`（靜音播放器）
-- `remove-curved-stage-border`
-- `drag-drop`（檔案拖放）
-- `gamepad`（手柄支援）
-- `clones`（克隆計數器）
-
-隻影響編輯器的外掛在此處沒有效果。
-
-## 響應式嵌入
-
-要讓嵌入隨容器縮放，請將其包裹在帶內邊距的盒子中：
-
-```html
-<div style="position: relative; padding-bottom: 75%; height: 0;">
+<div style="position: relative; width: 100%; aspect-ratio: 4 / 3;">
   <iframe
     src="https://com.bilup.org/123456789/embed"
-    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
-    frameborder="0"
+    style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+    allow="autoplay; fullscreen"
     allowfullscreen
   ></iframe>
 </div>
 ```
 
-`75%` 的內邊距提供匹配預設舞臺的 4:3 盒子。如果使用[自訂舞臺大小](/advanced/custom-stage-size)，請調整它。
+## 全螢幕
 
-## 執行時透過 postMessage 載入專案
+`allowfullscreen` 是必需的。沒有它，播放器的全螢幕按鈕會被瀏覽器阻擋，因為 iframe 不能自行進入全螢幕。`allow="fullscreen"` 權杖在較新的權限語法裡起同樣的作用；兩個都保留沒有害處，還能涵蓋舊版瀏覽器。
 
-宿主頁面可以不把專案 ID 放在 URL 中，而是在嵌入載入後將 SB3 傳送給它。這對於自訂載入器或專案來自專案 ID 之外的地方時非常有用。
+`allow="autoplay"` 讓專案在觀看者與頁面互動之後開始播放音訊。它不能覆蓋瀏覽器「點擊或輕觸之前音訊不能開始」的規則。
 
-傳送 `LOAD_SB3` 訊息：
+## 沙箱
 
-```js
-const iframe = document.getElementById('bilup-embed');
-iframe.contentWindow.postMessage({
-  type: 'LOAD_SB3',
-  data: 'https://example.com/project.sb3', // URL 字串、ArrayBuffer 或 Uint8Array
-  title: '可選標題'
-}, '*');
-```
-
-`data` 可以是：
-
-- 嵌入將獲取的 **URL 字串**（必須支援 [CORS](/advanced/cors)），
-- 原始 SB3 位元組的 **ArrayBuffer**，或
-- 原始 SB3 位元組的 **Uint8Array**。
-
-嵌入會回覆 `LOAD_SB3_RESPONSE` 訊息：
-
-```js
-window.addEventListener('message', (event) => {
-  const msg = event.data;
-  if (msg && msg.type === 'LOAD_SB3_RESPONSE') {
-    // msg.status:  'success' 或 'error'
-    // msg.message: 人類可讀的詳細資訊
-    // msg.title:   您傳入的標題
-    // msg.timestamp: 毫秒
-    console.log(msg.status, msg.message);
-  }
-});
-```
-
-成功時 VM 會重啟並載入新專案。如果希望載入後自動啟動，請在嵌入 URL 中新增 `autoplay`。
-
-出於安全考慮，嵌入只接受來自可信來源的 `LOAD_SB3`：同源頁面、`https://` 父頁面、用於本地測試的 `file://`，以及本地開發埠 `3000`、`8080` 和 `8601`。來自其他來源的訊息會被忽略。
-
-## 安全
-
-如果您根據使用者提供的資料建置嵌入連結，請對輸入進行清理。能夠注入任意 URL 引數的使用者可以改變嵌入的行為。您還可以新增 iframe `sandbox` 屬性進行縱深防禦：
+沙箱是選用的。它限制被嵌入頁面能做什麼，社群播放器對未獲得完整存取權限的專案會使用一個。它使用的權杖是：
 
 ```html
 <iframe
   src="https://com.bilup.org/123456789/embed"
-  sandbox="allow-scripts allow-same-origin allow-fullscreen"
+  width="482"
+  height="412"
+  style="border: 0;"
+  allow="autoplay; fullscreen"
+  allowfullscreen
+  sandbox="allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox"
 ></iframe>
 ```
 
-## 當您需要更多控制
+| 權杖 | 為什麼需要它 |
+| --- | --- |
+| `allow-scripts` | 播放器是一個 JavaScript 應用程式；沒有它什麼都不會做。 |
+| `allow-pointer-lock` | 捕獲滑鼠指標的專案需要它。 |
+| `allow-downloads` | 讓專案可以提供檔案下載。 |
+| `allow-forms` | 讓播放器能提交表單，一些提示框和擴充功能會用到。 |
+| `allow-popups` | 讓專案開啟的連結能建立視窗。 |
+| `allow-popups-to-escape-sandbox` | 讓這些視窗保持可用，而不是繼承沙箱。 |
 
-如果需要對載入螢幕、控制元件和單檔案打包進行控制，請使用[Bilup 打包器](/packager/overview)。打包專案也可以[嵌入](/packager/embedding)。
+不要給你無法控制內容的沙箱再加上 `allow-same-origin`，如果它已經有 `allow-scripts`。這兩個組合在一起會讓被嵌入的頁面移除自己的沙箱。嵌入還會執行一個儲存相容層，所以使用本機儲存的專案在沙箱內真實儲存無法使用時仍能運作。
+
+帶沙箱的嵌入讀不到你的頁面。沒有沙箱的跨來源 iframe 同樣讀不到，因為瀏覽器的同源原則仍然生效。沒有沙箱的嵌入真正得到的是對 `com.bilup.org` 上自身來源的正常存取，包括它的儲存和已登入狀態，所以對你無法信任的專案請使用沙箱。
+
+## 在執行階段載入專案
+
+嵌入在啟動之後會監聽 `LOAD_SB3` 訊息。這對自訂載入器，或對無法透過 ID 存取的專案很有用。
+
+```js
+const frame = document.querySelector('iframe');
+frame.contentWindow.postMessage({
+  type: 'LOAD_SB3',
+  data: 'https://example.com/project.sb3',
+  title: 'Optional title'
+}, 'https://com.bilup.org');
+```
+
+`data` 可以是一個 URL 字串、一個 `ArrayBuffer`，或一個裝著 `.sb3` 位元組的 `Uint8Array`。URL 由嵌入去抓取，所以它必須允許 CORS。載入完成後，嵌入會回覆傳送方：
+
+```js
+window.addEventListener('message', event => {
+  if (!event.data || event.data.type !== 'LOAD_SB3_RESPONSE') return;
+  // status is 'success' or 'error'; message has the detail
+  console.log(event.data.status, event.data.message);
+});
+```
+
+請求可以從嵌入自己的來源、從 `http://localhost:3000`、`:8080` 和 `:8601`、從 `file://` 頁面，以及從任何 HTTPS 頁面發出。localhost 以外的純 HTTP 來源會被拒絕。這個檢查限制的是誰能把專案推進框架；它不能替代對你放進 URL 的其他內容做清理。
 
 ## 另請參閱
 
 - [URL 引數](/advanced/url-parameters)
 - [未共享專案](/advanced/unshared-projects)
-- [打包器：嵌入](/packager/embedding)
+- [Packager：嵌入](/packager/embedding)
 - [CORS](/advanced/cors)

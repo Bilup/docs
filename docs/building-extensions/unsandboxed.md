@@ -12,14 +12,13 @@ Unsandboxed extensions run as plain `<script>` tags in the main page instead of 
 Bilup decides how to load each extension:
 
 - **Loaded from a file or pasted code**: the custom-extension dialog has a "Run extension without sandbox" checkbox. You choose.
-- **Loaded from a URL**: it runs unsandboxed automatically only if the URL begins with one of these trusted prefixes exactly:
+- **Loaded from a URL**: it runs unsandboxed automatically only if the URL begins with a prefix in the editor's trusted list (`scratch-gui/src/lib/trusted-extension.js`). The ones you can use are:
   - `https://extensions.bilup.org/`
-  - `https://extensions.turbowarp.org/`
   - `http://localhost:8000/`
 
-  Any other URL loads sandboxed, unless the user manually chooses to trust it. There is no way to force an arbitrary URL to load unsandboxed, on purpose, to protect users from malicious extensions.
+  The list also contains a few third-party gallery hosts. Any other URL loads sandboxed. When someone opens a project whose extension is not trusted, the **Extension Security** dialog offers a "Give it full access" checkbox, so a user can still opt in, and an extension you add yourself is always marked as custom and therefore always asks first, even if it lives at a gallery address.
 
-Since you do not control the two gallery domains, during development you serve your extension from `http://localhost:8000/`. Point your [local server](/building-extensions/introduction) at port 8000. It must be `localhost` on port `8000` exactly; `127.0.0.1` and `0.0.0.0` will not be treated as trusted.
+Since you do not control the gallery domain, during development you serve your extension from `http://localhost:8000/`. Point your [local server](/building-extensions/introduction) at port 8000. It must be `localhost` on port `8000` exactly; `127.0.0.1` and `0.0.0.0` will not be treated as trusted.
 
 ## The template
 
@@ -229,7 +228,15 @@ const win = await Scratch.openWindow(url, 'width=400,height=400');
 
 Use `Scratch.redirect(url)` instead of `location.href = url`, or gate on `await Scratch.canRedirect(url)`.
 
-Other permission checks exist for device access: `Scratch.canRecordAudio()`, `canRecordVideo()`, `canReadClipboard()`, `canNotify()`, `canGeolocate()`, `canEmbed()`, `canDownload()`. See the [Scratch API reference](/building-extensions/apis/scratch-api).
+### Saving a file
+
+Use `Scratch.download(url, fileName)` instead of building your own `<a download>` link, or gate it on `await Scratch.canDownload(url, fileName)`. It clicks a temporary link and cleans it up:
+
+```js
+await Scratch.download('https://example.com/data.csv', 'data.csv');
+```
+
+Other permission checks exist for device access and embedding: `Scratch.canRecordAudio()`, `canRecordVideo()`, `canReadClipboard()`, `canNotify()`, `canGeolocate()`, `canEmbed()`. See the [Scratch API reference](/building-extensions/apis/scratch-api).
 
 ## Exercises
 

@@ -53,7 +53,7 @@ player.stop(); // stops with a short fade
 
 ## EffectChain
 
-Applies pitch and pan to whatever routes through it. There are only two effects; volume is a property of the sound player, not an effect here.
+Applies effects to whatever routes through it. The chain carries `pitch`, `pan`, and `volume`; `audioEngine.EFFECT_NAMES` only advertises the first two, but `chain.set('volume', ...)` works the same way.
 
 ```js
 const chain = audioEngine.createEffectChain();
@@ -68,6 +68,7 @@ chain.connect(audioEngine);
 |:--|:--|
 | `chain.set('pitch', value)` | Pitch in units of 10 per semitone. |
 | `chain.set('pan', value)` | Pan from -100 (left) to 100 (right). |
+| `chain.set('volume', value)` | Volume as a percentage, `100` being unchanged. |
 | `chain.clear()` | Reset effects. |
 | `chain.connect(target)` | Route into the engine or another node. |
 | `chain.dispose()` | Release resources. |

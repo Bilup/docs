@@ -5,41 +5,67 @@ sidebar_position: 1
 
 # Extensions Overview
 
-Extensions add extra blocks to the palette that are not part of the core block categories. An extension can add a whole new instrument set, drive a physical robot over Bluetooth, read a webcam, or inject raw JavaScript into your compiled project. Once loaded, its blocks appear as a new category at the bottom of the blocks palette.
+Extensions add blocks that are not part of the core categories. A loaded extension appears as its own category at the bottom of the block palette. Some extensions only add blocks; others talk to a camera, to Bluetooth hardware, or to a server on the internet.
 
 ## Adding an extension
 
-Click the **Add Extension** button in the bottom-left corner of the editor (the icon below the blocks palette). This opens the extension library. Click any extension to load it. Its blocks are added to your project immediately and are saved with the project, so anyone who opens the project later gets the same blocks.
+There are three ways to open the extension library:
 
-Some extensions do more than add blocks:
+- Click **Add Extension**, the plus button below the block palette.
+- Press **Ctrl+.** (the shortcut is listed as *Open Extension Library* in [Keyboard shortcuts](/editor/shortcuts)).
+- Use **Tools → Add Extension** in the [menu bar](/editor/menu-bar).
 
-- **Hardware extensions** (micro:bit, LEGO, Vernier sensors) open a connection dialog so you can pair a device over Bluetooth before the blocks do anything.
-- **Camera extensions** (Video Sensing, Face Sensing) ask your browser for webcam permission the first time they run.
+The library opens with the built-in extensions, a divider, then the Bilup Extension Gallery card and the extensions from that gallery. Use the search box and the tag list on the left to filter. A check mark marks an extension you have already loaded; clicking it again switches to its category instead of reloading it.
 
-## Built-in vs remote extensions
+If you hide the button with the **Hide Extension Button** setting, the keyboard shortcut and the Tools menu still work.
 
-Bilup ships with two kinds of extension in the library:
+Extensions are stored in the project, not in your browser. The saved project records the extension IDs and, for extensions loaded from a URL, the URLs. Anyone who opens the project gets the same categories, as long as the extension is still available.
 
-- **Built-in** extensions are bundled with the editor and load instantly, offline. These include Bilup Blocks, Patching, Music, Pen, Video Sensing, Text to Speech, Translate, Makey Makey, and the hardware extensions.
-- **Remote** extensions are downloaded from a URL the first time you load them, so they need an internet connection to load. Face Sensing is one of these. The library also links out to the full Bilup extension gallery at [extensions.bilup.org](https://extensions.bilup.org/), which hosts hundreds of community extensions.
+## Built-in, gallery and custom
 
-A few built-in extensions also need the internet to actually work (not just to load): Text to Speech and Translate call an online service every time you use them, and hardware extensions may fetch firmware or connection assets.
+| Kind | Where it comes from | Sandbox |
+| --- | --- | --- |
+| Built-in | Bundled in the editor; loads offline | Runs as trusted code |
+| Gallery | Listed live from [extensions.bilup.org](https://extensions.bilup.org/); downloads the `.js` on first use | Unsandboxed, because the gallery is a trusted source |
+| Custom | A URL, a `.js` file, or pasted source that you supply | You choose, with restrictions; see [Custom Extensions](/extensions/custom-extension) |
 
-## Loading a custom extension
+The **Bilup Extension Gallery** card in the library opens the gallery website, where you can browse, search and read each extension's page. The same gallery is also browsable from inside the editor, so you do not have to leave the project. The **Custom Extension Gallery** entry is different: it adds a whole gallery by pointing at its JSON index, for example a school's own collection.
 
-If an extension is not in the library, you can load it yourself from a URL, a local file, or pasted JavaScript source. Open the extension library and choose **Custom Extension**. See [Custom Extensions](/extensions/custom-extension) for the details, including the difference between sandboxed and unsandboxed extensions and the security prompt you will see.
+## The built-in list
+
+| Library entry | ID | Notes |
+| --- | --- | --- |
+| [Bilup Blocks](/extensions/bilup-blocks) | `tw` | Two utility blocks; incompatible with Scratch |
+| [Patching](/extensions/patching) | `patching` | Runs JavaScript; incompatible with Scratch |
+| [Custom Extension](/extensions/custom-extension) | `custom_extension` | Loads an extension from URL, file or source |
+| Custom Extension Gallery | `custom_extension_gallery` | Adds a gallery by URL or local JSON file |
+| [Music](/extensions/music) | `music` | Instruments, drums, tempo |
+| [Pen](/extensions/pen) | `pen` | Drawing, stamping, text printing |
+| [Video Sensing](/extensions/video-sensing) | `videoSensing` | Webcam motion |
+| [Face Sensing](/extensions/face-sensing) | `faceSensing` | Downloads from the gallery; webcam face tracking |
+| [Text to Speech](/extensions/text-to-speech) | `text2speech` | Internet required |
+| [Translate](/extensions/translate) | `translate` | Internet required |
+| [Makey Makey](/extensions/makey-makey) | `makeymakey` | Keyboard-style input |
+| [micro:bit](/extensions/micro-bit) | `microbit` | Bluetooth and Scratch Link |
+| [LEGO MINDSTORMS EV3](/extensions/ev3) | `ev3` | Bluetooth and Scratch Link |
+| [LEGO BOOST](/extensions/boost) | `boost` | Bluetooth and Scratch Link |
+| [LEGO Education WeDo 2.0](/extensions/wedo2) | `wedo2` | Bluetooth and Scratch Link |
+| [Go Direct Force and Acceleration](/extensions/force-and-acceleration) | `gdxfor` | Bluetooth and Scratch Link |
+
+## Permissions and hardware
+
+Hardware extensions open a connection dialog when you load them, and keep a status button in their category so you can reconnect or disconnect later. They need three things: a compatible browser, Bluetooth switched on, and the Scratch Link helper installed and running. If Scratch Link is missing or Bluetooth is off, the dialog says so instead of scanning. WeDo 2.0 and BOOST scan automatically; the other devices ask you to pick from a list.
+
+Camera extensions ask your browser for camera permission. The browser remembers the answer per site, so a blocked camera keeps failing until you change the site permission. Video Sensing turns the camera on when a script turns the video on, and Face Sensing uses the same camera pipeline.
+
+Text to Speech and Translate call an online service on every use. They load without a network connection, but produce no speech or translation while offline.
 
 ## Compatibility with Scratch
 
-Some extensions are marked as incompatible with Scratch (Bilup Blocks, Patching, and most custom extensions). Projects that use them will not run on scratch.mit.edu. The library warns you before loading one of these. Extensions that came from Scratch itself (Music, Pen, Video Sensing, Text to Speech, Translate, Makey Makey, and the LEGO / micro:bit / Vernier hardware extensions) stay compatible with Scratch.
+Bilup Blocks, Patching, gallery extensions and custom extensions are marked as incompatible with Scratch. Before one of them is enabled, Bilup asks you to confirm, because a project that uses it cannot be uploaded to the Scratch website.
+
+Everything else in the built-in list uses the same extension ID, block opcodes and argument names as Scratch, so projects using them still open in Scratch. If you need that guarantee, also avoid the Bilup-only pen blocks described on the [Pen](/extensions/pen) page.
 
 ## Writing your own
 
-If you want to build an extension rather than just use one, start with [Building Extensions: Introduction](/building-extensions/introduction).
-
-## See also
-
-- [Custom Extensions](/extensions/custom-extension)
-- [Bilup Blocks](/extensions/bilup-blocks)
-- [Patching](/extensions/patching)
-- [Building Extensions: Introduction](/building-extensions/introduction)
+Extensions are JavaScript. Start with [Introduction to custom extensions](/building-extensions/introduction), then read [Sandboxed](/building-extensions/sandbox) and [Unsandboxed](/building-extensions/unsandboxed) before choosing how yours should load. To publish one in the gallery, follow [Submitting Extensions](/extensions/push-rules).
