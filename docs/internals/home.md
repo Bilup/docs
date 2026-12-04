@@ -6,4 +6,4 @@ sidebar_position: 8
 
 # Internals
 
-This page has moved. See the [Internals Overview](/internals/overview).
+This page has moved. Read [Internals Overview](/internals/overview) for how the editor is put together.

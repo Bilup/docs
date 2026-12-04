@@ -31,7 +31,7 @@ class AsyncExtension {
           arguments: {
             URL: {
               type: Scratch.ArgumentType.STRING,
-              defaultValue: 'https://extensions.bilup.org/hello.txt'
+              defaultValue: 'https://example.com/data.txt'
             }
           }
         }
@@ -63,14 +63,14 @@ Async blocks are declared in `getInfo()` exactly like any other block. The only 
 
 The `wait` block is roughly Scratch's built-in `wait` block. `setTimeout` does not use Promises, so we construct one by hand and resolve it inside the timeout. Because `wait` is a command (no return value), it resolves with nothing.
 
-The `fetch` block requests a URL, like the "Fetch" extension in the gallery. `fetch()` already returns a Promise, so we chain onto it rather than making a new one. The rule that reporters must return a string, number, or boolean still applies, so we call `.text()` to turn the `Response` object into a string.
+The `fetch` block requests a URL. `fetch()` already returns a Promise, so we chain onto it rather than making a new one. The rule that reporters must return a string, number, or boolean still applies, so we call `.text()` to turn the `Response` object into a string.
 
 ## Always handle errors
 
 Any Promise that can reject needs a `.catch()`. How you handle the failure depends on the block, but a reporter should still return a valid string or number; returning an error message (as above) is a reasonable default. An unhandled rejection can leave the script stuck.
 
 :::info
-In an [unsandboxed extension](/building-extensions/unsandboxed) you should use `Scratch.fetch(url)` instead of the plain `fetch(url)` shown here, so the user's fetch permission settings are respected. In a sandboxed extension, plain `fetch` is fine.
+In an [unsandboxed extension](/building-extensions/unsandboxed) you should use `Scratch.fetch(url)` instead of the plain `fetch(url)` shown here, so the user's fetch permission settings are respected. In a sandboxed extension, plain `fetch` is fine: `Scratch.fetch` there is a plain passthrough to `fetch`.
 :::
 
 ## Exercises

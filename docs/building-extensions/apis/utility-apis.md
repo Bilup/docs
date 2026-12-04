@@ -16,7 +16,7 @@ const Cast = Scratch.Cast;
 
 Cast.toNumber('42');      // 42
 Cast.toNumber('3.14');    // 3.14
-Cast.toNumber('123abc');  // 123
+Cast.toNumber('123abc');  // 0
 Cast.toNumber('abc');     // 0
 Cast.toNumber('');        // 0
 Cast.toNumber(true);      // 1

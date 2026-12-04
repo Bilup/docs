@@ -3,77 +3,89 @@ title: The menu bar
 sidebar_position: 2
 ---
 
-The menu bar runs across the top of the editor. It holds the dropdown menus (File, Edit, Tools, Bookmarks), the Settings button, the project title, and, on the right, your save status and account. This page lists every menu and item.
+The menu bar runs across the top of the editor. It holds the dropdown menus (**File**, **Edit**, **Tools**, **Bookmarks**), the **Settings** button, the project title, and, on the right, collaboration presence and your account. The Bilup logo on the far left links back to the home page.
 
-The far-left **Bilup** logo is a link to the home page. On narrow windows the menus collapse behind a **More** (☰) button; the items are identical.
-
-Keyboard shortcuts shown below use `Ctrl` on Windows/Linux and `⌘` on macOS. The full list lives in [keyboard shortcuts](/editor/shortcuts).
+When the window is narrow, the menus collapse behind a single **More** button. This page lists every menu and item.
 
 ## File
 
-- **New** creates a fresh project. If your current project has unsaved changes you are warned first.
-- **New window** (desktop app only) opens a second editor window.
-- **Save now** (`Ctrl+S`) saves to wherever the project currently lives. When you are signed in and the project belongs to you, this uploads to Bilup. See [project management](/editor/project-management).
-- **Save as a copy** (`Ctrl+Shift+S`) saves a new, independent copy.
-- **Remix** starts a new project based on the current one.
-- **Save to Bilup** / **Remix to Bilup** (shown when you are signed in with a [Bilup Accounts account](/editor/project-management)) uploads the project to your account. Uploading never publishes it on its own; sharing happens separately on the site.
-- **See project page** opens this project's page on the community site (shown once the project exists on Bilup).
-- **Load from your computer** (`Ctrl+O`) opens an `.sb3` file from disk.
-- **Save to (filename)** and **Save as...** save an `.sb3` to your computer. On browsers that support the File System Access API you can save back to the same file; otherwise you get a normal download.
-- **Package project** (`Ctrl+P`) opens the current project in the [packager](/packager/overview).
-- **Commit to Git…**, **Push to (remote)**, **Pull from (remote)** appear when the project has a [git repository](/editor/git).
-- **Restore points** (`Alt+R`) opens the [restore point](/editor/restore-points) manager; **Create restore point** makes one immediately.
-- **Project metadata** shows the open project's author, dates, and contents.
-- **Pause autosave** / **Resume autosave** appears when autosave is on, with a live countdown to the next automatic save.
+| Item | What it does |
+| --- | --- |
+| **New** | Starts an empty project, asking you to confirm if the current one has unsaved changes. |
+| **New window** | Opens a second editor window. Desktop app only. |
+| **Save now** | Saves to wherever the project currently lives. `Ctrl+S`. |
+| **Save as a copy** | Saves a new, independent copy. `Ctrl+Shift+S`. |
+| **Remix** | Starts a new project based on the current one. |
+| **Remix to Bilup** | Uploads a remix to your [Bilup Accounts](/editor/project-management) account. Shown when signed in. |
+| **See project page** | Opens this project's page on the community site, once it exists there. |
+| **Load from your computer** | Opens a project file from disk. `Ctrl+O`. |
+| **Save to your computer** | Downloads the project as a file. |
+| **Package project** | Opens the current project in the [packager](/editor/packaging). `Ctrl+P`. |
+| **Commit to Git…**, **Push to &#123;remote&#125;**, **Pull from &#123;remote&#125;** | Visible only when the project has a [git repository](/editor/git) with changes or a remote. |
+| **Restore points** | Opens the [restore point](/editor/restore-points) manager. `Ctrl+Shift+P`. |
+| **Create restore point** | Takes a manual restore point immediately. |
+| **Pause autosave** / **Resume autosave** | Turns autosave on or off and shows a live countdown to the next automatic save. |
 
 ## Edit
 
-- **Restore Sprite / Sound / Costume** brings back the last thing you deleted (disabled when there is nothing to restore).
-- **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Shift+Z`) act on the block [workspace](/editor/workspace).
-- **Addons** opens [addon settings](/editor/addons).
-- **Desktop settings** (desktop app only) opens app-level options.
-- **Change Username** sets the username reported to projects and cloud variables.
-- **Enable / Disable Cloud Variables** toggles [cloud variables](/advanced/cloud-variables) for this session (disabled when they are unavailable).
-- **Show Tutorial** replays the getting-started walkthrough.
-- **Help** opens the in-editor Help window, a searchable reference to the editor, blocks, and extensions.
-- **originChats** links out to the originChats community chat.
+| Item | What it does |
+| --- | --- |
+| **Restore Sprite / Sound / Costume** | Brings back the last thing you deleted. The label names the item. Disabled when nothing can be restored. |
+| **Undo** | Reverts the last change. `Ctrl+Z`. |
+| **Redo** | Reapplies it. `Ctrl+Y`. |
+| **Switch to blocks / Switch to Fractch** | Flips the Code area between blocks and the text-based Fractch view (see below). |
+| **Addons** | Opens the [addon settings](/editor/addons). |
+| **Change Username** | Sets the username reported to projects and [cloud variables](/advanced/cloud-variables). |
+| **Turn on / Turn off Turbo Mode** | Switches turbo mode. |
+| **Turn on / Turn off custom FPS Mode** | Switches between 30 and 60 frames per second. See [custom FPS](/advanced/custom-fps). |
+| **Enable / Disable Cloud Variables** | Toggles cloud variables for this session. When they are unavailable the item reads **Cloud Variables are not Available** and is disabled. |
+| **Help** | Opens the in-editor help window. |
+
+On the desktop app an additional item opens the desktop settings.
 
 ## Mode
 
-A **Mode** menu appears only during the editor's occasional April Fools state. It offers **Normal mode** and **Caturday mode** (cat-themed blocks). It has no effect on how projects run and is off the rest of the year.
+A **Mode** menu appears only during the editor's April Fools period. It offers **Normal mode** and **Caturday mode** (cat-shaped blocks), with a tick beside the active one. It changes how blocks look, not how projects behave.
 
 ## Tools
 
-- **Git** opens the [version-control](/editor/git) window.
-- **Terminal** opens a shell window.
-- **Live Collaboration** opens [live collaboration](/editor/collaboration).
-- **Debugger** and **Variable Manager** appear when those tools are available, opening the [debugger](/editor/debugger) and [variable manager](/editor/variable-manager).
-- **Add Extension** (`Ctrl+.`) opens the [extension library](/extensions/overview) to add or import an extension.
-- **Manage Extensions** (`Ctrl+Alt+E`) lists the extensions already loaded in the project.
+| Item | What it does |
+| --- | --- |
+| **Git** | Opens the [version control](/editor/git) window. |
+| **Terminal** | Opens a shell window over the project's virtual file system. |
+| **Live Collaboration** | Opens the [collaboration](/editor/collaboration) dialog. |
+| **Debugger** | Toggles the [debugger](/editor/debugger). |
+| **Variable Manager** | Toggles the [variable manager](/editor/variable-manager). |
+| **Project Assets Manager** | Browses the project's costumes, sounds, fonts, extensions, and stage assets as a folder tree, with search, grid and list views, and download or delete for the selection. |
+| **Simple Project Analyzer** | Opens a statistics window with block counts, score-style metrics, and sprite breakdowns. |
+| **Performance Profiler** | Starts or stops a 30-second profile of hot blocks, memory growth, blocked threads, and clones. |
+| **ToDo** | Toggles a project to-do list. |
+| **Add Extension** | Opens the [extension library](/extensions/overview). `Ctrl+.` |
+| **Manage Extensions** | Lists the extensions loaded in the project. `Ctrl+Shift+E`. |
+
+Most entries here come from built-in addons; disabling an addon removes its item from the menu.
+
+**Terminal** gives you a command prompt on the project tree, with a `git` subset such as `status`, `add`, `commit`, and `log`; clone, pull, push and merges stay in the Git window. Mistakes edit the stored project files directly, so treat it as advanced.
 
 ## Bookmarks
 
-The Bookmarks menu manages [workspace bookmarks](/editor/bookmarks): saved camera positions in the block workspace so you can jump back to a script instantly. From here you can add, switch to, rename, delete, export, import, and clear bookmarks, and organise them into categories. Bookmarks are stored with the project.
+The **Bookmarks** menu manages [workspace bookmarks](/editor/bookmarks): saved views of the block workspace. It has a search box, **Add Current Position**, the bookmark list grouped into categories, and **Export**, **Import**, and **Clear all**. Bookmarks are stored inside the project.
 
-Shortcuts: `Ctrl+Alt+T` adds a bookmark at the current position; `Ctrl+Alt+1` through `Ctrl+Alt+0` switch to the first ten bookmarks.
+`Ctrl+Alt+T` adds a bookmark; `Ctrl+Alt+1` through `Ctrl+Alt+9` and `Ctrl+Alt+0` switch to the first ten.
 
 ## Settings
 
-The **Settings** button opens the [settings window](/editor/settings): theme, language, compiler and runtime options, [custom FPS](/advanced/custom-fps), [custom stage size](/advanced/custom-stage-size), and more.
+The **Settings** button (`Ctrl+,`) opens the [settings window](/editor/settings), which has a search field, section tabs and one page per section: Editor, Interface, Stage, Block Palette, Styles, Menu Bar, Autosave, Debugger, Version Control, Variable Manager, Cloud Service, Experimental, Remove Limits and Danger Zone. If nothing matches, the list shows **No settings match**.
 
 ## The right side
 
-The account area on the right of the menu bar shows:
+At the far right sit the collaboration presence indicator and your account controls; once you are signed in to Bilup Accounts, that area adds **My Stuff** and notifications, and nothing shows while signed out. The middle holds the project title on projects you own, the view counter, and **Share** and **Remix** where the project allows them.
 
-- **Save status**, which reflects whether the project has unsaved changes.
-- A **live collaboration** presence indicator when a session is active.
-- Navigation to the rest of the Bilup site.
-- Your **Bilup Accounts account**, or a sign-in prompt. Signing in enables Save to Bilup, sharing, and cloud sync of your settings.
-
-A **project title** field sits in the middle when you own the project. On project pages you may also see a view counter, a **Share** button, a **Remix** button, and a **See community** button, depending on the project and whether you are signed in. A **Feedback** link is always available.
+You do not need an account to edit, load, or save a project to your computer; an account adds saving to Bilup, sharing and settings sync. Saving has no toolbar button: save state lives in the **File** menu, where **Save now** and the autosave countdown tell you what happens next.
 
 ## See also
 
+- [The editor interface](/editor/interface)
 - [Keyboard shortcuts](/editor/shortcuts)
+- [Settings](/editor/settings)
 - [Project management](/editor/project-management)
-- [Settings](/editor/settings) and [addons](/editor/addons)

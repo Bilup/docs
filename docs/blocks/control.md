@@ -3,43 +3,72 @@ title: Control blocks
 sidebar_position: 6
 ---
 
-Control blocks decide when and how often other blocks run: loops, conditionals, waiting, stopping, and clones. Several of them are C blocks that wrap the blocks placed inside.
+Control blocks decide when and how often other blocks run. Most of them are C blocks that wrap a stack, and the rest stop scripts or work with clones. Control blocks are where most of a project's structure lives, so it pays to know which ones wait and which ones do not.
 
 ## Waiting
 
-- **wait `1` seconds** pauses the script for a time.
-- **wait until `<condition>`** pauses until a boolean becomes true.
+| Block | Notes |
+| --- | --- |
+| `wait (1) seconds` | Pauses the script. A value of 0 or less still yields one frame. |
+| `wait until <condition>` | Pauses until the boolean becomes true, checking once per frame. |
 
 ## Loops
 
-- **repeat `10`** runs the wrapped blocks a set number of times.
-- **forever** runs the wrapped blocks endlessly (a cap block, nothing follows it).
-- **repeat until `<condition>`** runs the wrapped blocks until the boolean becomes true.
+| Block | Notes |
+| --- | --- |
+| `repeat (10)` | Runs the wrapped stack a fixed number of times, rounded to a whole number. |
+| `forever` | Runs the wrapped stack endlessly. It is a cap block, so nothing can follow it. |
+| `repeat until <condition>` | Runs the wrapped stack until the boolean becomes true. Checks before each pass, so it can run zero times. |
+| `for each (i) in (10)` | Sets the chosen variable to 1, 2, 3, and so on, running the stack once per value. The variable is created if it does not exist. |
+
+Every loop yields at the end of each pass, so the stage redraws and other scripts keep running. Use **Run without screen refresh** on a [custom block](/blocks/my-blocks) when you need a loop to finish in one frame.
 
 ## Conditionals
 
-- **if `<condition>` then** runs the wrapped blocks only when the boolean is true.
-- **if `<condition>` then ... else** runs the first branch when true, the second when false.
+| Block | Notes |
+| --- | --- |
+| `if <condition> then` | Runs the wrapped stack only when the boolean is true. |
+| `if <condition> then ... else` | Runs the first branch when true, the second when false. |
 
-## Stopping and clones
+## Switch and case
 
-- **stop `all` / `this script` / `other scripts in sprite`** halts scripts. `all` stops the whole project.
-- **when I start as a clone** (hat) runs when a clone of this sprite is created.
-- **create clone of `myself` / sprite** makes a running copy of a sprite.
-- **delete this clone** removes the clone running this script (a cap block).
+| Block | Notes |
+| --- | --- |
+| `switch (value)` | Opens a switch construct. Compares the value against each `case`. Bilup only. |
+| `case (value)` | Runs its stack when the value matches and no earlier case has matched. Bilup only. |
+| `case (value)` (fall-through) | A variant that continues into the next case instead of stopping. Bilup only. |
+| `default` | Runs when no case matched. Bilup only. |
+| `break` | Leaves the enclosing loop or switch immediately. Bilup only. |
 
-## Bilup and TurboWarp extras
+The switch and case blocks, and the extra Strings blocks, are hidden when **Vanilla Compatible Blocks Only** is turned on in [settings](/editor/settings).
 
-These control blocks are not in stock Scratch's palette:
+## Stopping
 
-- **while `<condition>`** runs the wrapped blocks as long as the boolean stays true (the opposite of `repeat until`).
-- **for each `item` in `10`** runs the wrapped blocks once per count, setting a variable to 1, 2, 3, and so on.
-- **all at once** runs the wrapped blocks without any screen-refresh yielding, in one frame. It is kept mainly for compatibility; a normal script under [warp](/advanced/warp-timer) behaves the same way.
-- **switch `expression`**, **case `value`**, **default**, and **break** build a switch statement: the matching `case` branch runs, and plain cases stop at the next case (no fall-through unless you add `break` behaviour). See [Bilup extras](/blocks/bilup-extras) for details.
-- **counter**, **increment counter**, and **set counter to `0`** are a lightweight built-in counter carried over from Scratch 2 (reporter, stack, and reset). They avoid needing a variable for simple counting.
+| Block | Notes |
+| --- | --- |
+| `stop (all)` | Stops every script in the project. Menu: `all`, `this script`, `other scripts in sprite` (or `other scripts in stage`). |
+
+## Clones
+
+| Block | Notes |
+| --- | --- |
+| `when I start as a clone` | Hat. Runs once in each clone when it is created. |
+| `create clone of (myself)` | Makes a copy of the sprite. Menu: `myself` or any sprite. |
+| `delete this clone` | Removes the clone running the script. Cap block. |
+
+A clone starts with the parent's costume, position, size, effects, variables, and local lists at the moment of cloning. The original sprite is not a clone, so `delete this clone` does nothing there. Scratch caps a project at 300 clones unless [Infinite Clones](/advanced/infinite-clones) is on.
+
+## Examples
+
+**Timed sequence.** `repeat (3)` with `say (Ready) for (1) seconds` inside counts down three times, then the script continues. `wait (1) seconds` between steps gives each message its own frame.
+
+**Spawner.** `repeat (10)` containing `create clone of (myself)` and `wait (0.2) seconds` staggers ten clones; each clone's `when I start as a clone` script gives it a random position and then `delete this clone` after it finishes.
+
+**Menu by value.** `switch (choice)` with `case (1)`, `case (2)`, and `default` replaces a chain of nested `if` blocks and is easier to extend.
 
 ## See also
 
-- [Bilup extras](/blocks/bilup-extras)
-- [Warp / turbo mode](/advanced/warp-timer)
+- [Bilup extras](/blocks/bilup-extras) for the compatibility-only control blocks
+- [Warp timer](/advanced/warp-timer) for how loops yield
+- [My Blocks](/blocks/my-blocks) for custom blocks and `return`
 - [Events blocks](/blocks/events)

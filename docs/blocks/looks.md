@@ -3,45 +3,61 @@ title: Looks blocks
 sidebar_position: 3
 ---
 
-Looks blocks change what a sprite (or the [stage](/editor/stage)) shows: its costume or backdrop, size, graphic effects, layer, and speech or thought bubbles. When the stage is selected, only the backdrop, effect, and layer-independent blocks appear.
+Looks blocks change what a sprite or the stage shows: costumes, backdrops, size, graphic effects, layers, and speech bubbles. With the stage selected, the sprite-only blocks (speech, show/hide, size, layers) disappear, because the stage has a single visible costume and no size of its own.
 
-## Speech and thought bubbles
+## Speech and thought
 
-- **say `Hello!`** shows a speech bubble that stays until changed or cleared.
-- **say `Hello!` for `2` seconds** shows a speech bubble for a set time, then removes it.
-- **think `Hmm...`** shows a thought bubble that stays.
-- **think `Hmm...` for `2` seconds** shows a thought bubble for a set time.
+| Block | Notes |
+| --- | --- |
+| `say (Hello!)` | Shows a speech bubble until it is replaced or cleared. |
+| `say (Hello!) for (2) seconds` | Shows the bubble, waits, then clears it. |
+| `think (Hmm...)` | Shows a thought bubble until it is replaced or cleared. |
+| `think (Hmm...) for (2) seconds` | Shows the thought bubble, waits, then clears it. |
 
-Saying or thinking an empty value clears the bubble.
+Saying or thinking an empty value clears the bubble. A bubble is cut off at 330 characters.
 
-## Showing and costumes
+## Costumes and backdrops
 
-- **show** / **hide** makes the sprite visible or invisible.
-- **switch costume to `costume`** changes the costume by name or number.
-- **next costume** advances to the next costume, wrapping around at the end.
-- **costume `number` / `name`** reports the current costume's number or name.
+| Block | Notes |
+| --- | --- |
+| `switch costume to (costume1)` | Accepts a costume name or a number. The strings `next costume` and `previous costume` also work when typed in. |
+| `next costume` | Advances one costume and wraps at the end. |
+| `switch backdrop to (backdrop1)` | Stage only. The menu also offers `next backdrop`, `previous backdrop`, and `random backdrop`. |
+| `switch backdrop to (backdrop1) and wait` | Switches, then waits for `when backdrop switches to` scripts to finish. |
+| `next backdrop` | Advances the stage backdrop. |
+| `costume (number)` / `costume (name)` | Reports the current costume of this sprite. |
+| `backdrop (number)` / `backdrop (name)` | Reports the current backdrop of the stage. |
+| `costumes` | Reports every costume name as a JSON array. Bilup only. |
 
-## Backdrops (stage)
+## Size and effects
 
-- **switch backdrop to `backdrop`** changes the stage backdrop. The menu also accepts `next backdrop`, `previous backdrop`, and `random backdrop`.
-- **next backdrop** advances to the next backdrop.
-- **switch backdrop to `backdrop` and wait** switches, then waits for any `when backdrop switches to` scripts to finish.
-- **backdrop `number` / `name`** reports the current backdrop's number or name.
+| Block | Notes |
+| --- | --- |
+| `change size by (10)` / `set size to (100) %` | Sprite only. |
+| `size` | Reports the size as a percentage. |
+| `change (color) effect by (25)` / `set (color) effect to (0)` | Menu: `color`, `fisheye`, `whirl`, `pixelate`, `mosaic`, `brightness`, `ghost`. |
+| `clear graphic effects` | Resets every effect on the target. |
 
-## Size and graphic effects
-
-- **change size by `10`** / **set size to `100` %** adjusts or sets the sprite's size.
-- **size** reports the current size as a percentage.
-- **change `color` effect by `25`** / **set `color` effect to `0`** adjusts a graphic effect. Effects include color, fisheye, whirl, pixelate, mosaic, brightness, and ghost (transparency).
-- **clear graphic effects** resets all effects to zero.
+`ghost` is clamped to 0-100 and `brightness` to -100-100; the other effects have no clamp. Setting `ghost` to 100 makes the sprite fully transparent but still clickable and still able to touch other sprites.
 
 ## Layers
 
-- **go to `front` / `back` layer** moves the sprite to the very front or back.
-- **go `forward` / `backward` `1` layers** moves the sprite a number of layers relative to where it is.
+| Block | Notes |
+| --- | --- |
+| `go to (front) layer` | Menu: `front`, `back`. Sprite only. |
+| `go (forward) (1) layers` | Menu: `forward`, `backward`. Moves relative to the current layer. |
+
+## Examples
+
+**Costume animation.** A `forever` loop containing `next costume` and `wait (0.1) seconds` cycles a walk cycle. At the default frame rate this is roughly ten frames per second.
+
+**Fade out.** `set (ghost) effect to (50)`, then `change (ghost) effect by (5)` inside a `repeat (10)` loop with a short wait, ends with the sprite invisible. `clear graphic effects` brings it back.
+
+**Scene change.** `switch backdrop to (Night) and wait` guarantees the backdrop is in place before the next block runs, so a `when backdrop switches to (Night)` script that positions sprites has finished by the time the script continues.
 
 ## See also
 
 - [Costumes](/editor/costumes)
 - [The stage](/editor/stage)
 - [Events blocks](/blocks/events) for `when backdrop switches to`
+- [Bilup extras](/blocks/bilup-extras)

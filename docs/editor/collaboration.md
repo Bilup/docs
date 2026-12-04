@@ -3,47 +3,62 @@ title: Live collaboration
 sidebar_position: 23
 ---
 
-Live collaboration lets several people edit the same project at once, in real time. Everyone works in their own editor, and changes to blocks, sprites, costumes, and sounds sync between all of you, with live cursors showing who is working where.
+Live collaboration lets several people edit the same project at once. The editor connects participants over WebRTC data channels using **PeerJS**, with a signalling server introducing peers to each other. Edits to blocks, sprites, costumes, and sounds are sent as operations and applied in each participant's editor.
 
 :::warning
-Live collaboration is an alpha feature and is still in early development. Projects edited in a collaborative session can be corrupted or broken. Keep your own [restore points](/editor/restore-points) or a saved copy while you use it.
+Live collaboration is alpha. The window says the feature is in early development and that projects may get corrupted or broken. Keep [restore points](/editor/restore-points) or a saved copy while you use it.
 :::
 
-## Starting or joining a session
+## Opening the window
 
-Open the **Tools** menu and choose **Live Collaboration**. The window shows the username you will appear as, and two options:
+Choose **Tools → Live Collaboration**. The window shows the name you will appear as, then two options:
 
-- **Create a New Room**: host a room. You get a room code (and a URL you can share) that others use to join. You are the room's **host**.
-- **Join an Existing Room**: enter a room code to join a room someone else is hosting.
+- **Join an Existing Room** — enter a Room ID and choose **Join Room**.
+- **Create a New Room** — choose **Create New Room**; you become the host. The window proposes a room code and lets you confirm it.
 
-Sharing a room is done by sending its URL, which carries a `?room=` code; opening that link joins the room automatically.
+A public room opens immediately. A private room waits for the host to approve each person who joins.
+
+## Connection settings
+
+Under **Connection settings** you can point the editor at a different PeerJS signalling server. The fields are **Host**, **Port**, **Key**, **Path**, and **Secure (HTTPS/WSS)**. **Save Settings** stores the values; **Cancel** discards them.
+
+The default is a public PeerServer. A school, lab, or offline event can run its own signalling server with `desktop-extras`, the small CLI from the desktop project. It listens on port 8080 at path `/peerjs`, prints the LAN address, and accepts `--peerjs-port` (or `-p`) to change the port. Enter that host, port, and path in the window so every participant uses the same server.
+
+The signalling server only introduces peers. Project data travels directly over the WebRTC data channels.
+
+## Sharing a room
+
+**Copy Room URL to Share** copies a link to the current editor with a `?room=` parameter. Opening the link joins that room. You can also send the Room ID and let people join from the window.
 
 ## During a session
 
-Once connected, the window lists everyone in the room. Each person shows their avatar and name, a **Host** or **You** badge where relevant, and a live description of what they are doing, for example "Editing code in Sprite1" or "Editing costume in the Stage". In the workspace you see other people's **cursors** with name labels as they move around.
+The room header shows the room ID and how many people are connected. The **Connected Users** list shows each person's avatar, name, and a **Host** or **You** badge where it applies. Each row also shows an activity line describing what that person is doing, such as editing code or a costume.
 
-**Copy Room URL to Share** copies the invite link, and **Leave Room** disconnects you.
+In the workspace, participants see each other's **cursors** with names attached, so you can tell who is working where. The status area in the [menu bar](/editor/menu-bar) also shows collaboration presence.
 
-## Host controls and privacy
+Press `/` to open the in-session chat. The slash key is the default collaboration chat shortcut; it can be changed in the [shortcut manager](/editor/shortcuts). The window shows the current shortcut under the user list.
 
-The person who created the room is the host and has extra controls:
+## Host controls
 
-- **Kick** any other participant.
-- Set the room to **Public** (anyone with the code can join) or **Private** (people must request approval).
-- In a private room, **approve or deny** each pending join request.
+The host has extra controls:
 
-When you join a private room you wait for the host to approve you before entering.
+- Set the room to **Public Room** (anyone with the code can join) or **Private Room** (people must request approval).
+- In a private room, review **Pending Join Requests** and choose **Approve** or **Deny**.
+- **Kick** a participant. Their connection closes and they leave the room.
 
-:::note
-The host relays everyone's edits, which means the host can see the IP addresses of people who join, and in a room you create, joiners can see yours. The privacy notices in the window spell this out before you host or join.
-:::
+A person waiting to join a private room sees **Waiting for Host Approval** and can cancel the request.
 
-## Collaboration versus git
+## Privacy
 
-Live collaboration is for editing together at the same moment. For asynchronous teamwork, where people make changes separately and combine them later, use [git version control](/editor/git) instead.
+The host relays edits between participants. The window warns that the host can see the IP addresses of people who join. A person who joins can see the host's address, but not the addresses of other members. The notice appears before you host or join, so read it before inviting a class or a public audience.
+
+## When to use git instead
+
+Live collaboration is for editing at the same moment. If people work at different times, use [Git version control](/editor/git) instead: each person commits to a branch, then you merge the branches. Git keeps a history and does not require everyone to be online together.
 
 ## See also
 
 - [Git version control](/editor/git)
 - [Restore points](/editor/restore-points)
 - [The block workspace](/editor/workspace)
+- [Keyboard shortcuts](/editor/shortcuts)

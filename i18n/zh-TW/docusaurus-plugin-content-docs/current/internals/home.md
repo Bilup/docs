@@ -6,4 +6,4 @@ sidebar_position: 8
 
 # 內部
 
-本頁已移動。請參閱[內部概覽](/internals/overview)。
+本頁已移動。編輯器是如何組織的，請閱讀[內部概覽](/internals/overview)。

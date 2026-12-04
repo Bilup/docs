@@ -45,6 +45,19 @@ getInfo() {
 
 Bilup automatically offers a monitor checkbox next to any input-less `REPORTER` block (and, unlike Scratch, `BOOLEAN` blocks too). Set `disableMonitor: true` on a block to hide that checkbox ([download](/example-extensions/unmonitorable.js)). Note this does not remove monitors someone already created with an older version of the extension.
 
+## blockShape
+
+A reporter's outline follows its `blockType`: `REPORTER` is round, `BOOLEAN` is hexagonal. Set `blockShape` to `Scratch.BlockShape.SQUARE`, `ROUND`, or `HEXAGONAL` to override that, for example when a reporter returns text rather than a number:
+
+```js
+{
+  opcode: 'getVersion',
+  blockType: Scratch.BlockType.REPORTER,
+  blockShape: Scratch.BlockShape.SQUARE,
+  text: 'version'
+}
+```
+
 ## Scratch.Cast
 
 Scratch has its own type-conversion and comparison rules, with plenty of quirks. Rather than reinventing them, use `Scratch.Cast` ([download](/example-extensions/cast.js)):
@@ -81,7 +94,7 @@ If a block only makes sense in sprites or only in the stage, set `filter` to an 
 }
 ```
 
-`filter` only affects which palette a block shows in. It is still possible to end up with the block in the "wrong" target through drag-and-drop or the backpack, so your code must still check `util.target.isStage` when it matters. To hide a block entirely, use `hideFromPalette`, not `filter: []`.
+`filter` only affects which palette a block shows in. It is still possible to end up with the block in the "wrong" target through drag-and-drop or the backpack, so your code must still check `util.target.isStage` when it matters. `filter: []` also hides a block from every palette, but say what you mean and use `hideFromPalette` for that.
 
 ## Icons
 

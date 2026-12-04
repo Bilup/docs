@@ -6,50 +6,49 @@ slug: /packager/special-cloud-behaviors
 
 # 特殊云行为
 
-::::info
-这是[Bilup 打包器](/packager/overview)的选项。
-::::
+:::info
+这是 [Bilup 打包器](/packager/overview) 的一个选项。
+:::
 
-"特殊云行为"是一个选项（默认关闭），它给具有特殊名称的[云变量](/advanced/cloud-variables)特殊能力，使打包项目可以与它运行的页面交互。它基于 [HTMLifier 中的相同功能](https://github.com/SheepTester/htmlifier/wiki/Special-cloud-behaviours)，您可以在打包器的"云变量"部分启用它。
+特殊云行为给少数保留的[云变量](/advanced/cloud-variables)名称赋予项目之外的含义：它们读取页面、导航、设置用户名或运行代码。该功能与 HTMLifier 的思路相同。在打包器的云变量区域用 `cloudVariables.specialCloudBehaviors` 开启它。
 
-要使用一个，请创建一个名称与下面列出完全相同的普通云变量。例如，对于 `☁ url`，创建一个名为 `url` 的云变量。
+要使用其中一个，就用表格中的确切名称创建一个普通云变量。`☁` 前缀是名称的一部分；对于 `☁ url`，变量名就是字面上的 `☁ url`。
 
-启用特殊云行为会覆盖这些名称的正常云处理，因此像 `☁ username` 这样的变量永远不会在本地存储或与其他玩家同步。
+启用该选项后，每个保留名称都会被路由到打包器的提供器，而不是网络和本地存储提供器。因此这些名称从不被同步或存储，也不计入普通云流量。
 
 ## 只读
 
-### ☁ url
-设置为页面当前的 URL。写入它不做任何事情。
+| 名称 | 值 |
+| --- | --- |
+| `☁ url` | 页面 URL，在项目启动时写入一次。向它写入不会有任何效果。 |
+| `☁ pasted` | 用户粘贴到页面上的文本（`paste` 事件）。 |
 
-### ☁ pasted
-当用户在页面上粘贴文本时（例如用 Ctrl+V），粘贴的文本会放在这里。
+## 动作
 
-## 操作
+| 名称 | 设置后的效果 |
+| --- | --- |
+| `☁ redirect` | 把当前标签页导航到该值 |
+| `☁ open link` | 在新标签页中打开该值 |
+| `☁ username` | 改变侦测「用户名」积木返回的名称 |
+| `☁ set clipboard` | 把该值复制到剪贴板 |
+| `☁ room id` | 改变用于云同步的项目 ID |
 
-### ☁ redirect
-将其设置为一个 URL，当前标签页会导航到那里。
+实际中重要的细节：
 
-### ☁ open link
-将其设置为一个 URL，在新标签页中打开该 URL。浏览器弹出窗口拦截器可能会阻止这一点。
-
-### ☁ username
-更改它会在侦测分类中更改 `用户名` 积木返回的值。
-
-### ☁ set clipboard
-更改它会尝试将文本复制到用户的剪贴板。浏览器并不总是允许。
-
-### ☁ room id
-更改它会改变用于同步云变量的项目 ID。如果原始 ID 是 `1234`，您将 `☁ room id` 设置为 `xyz`，同步 ID 变成 `1234-xyz`。将其设置回空字符串以恢复原始值。只有共享房间 ID 的玩家彼此同步，这使它成为无需额外变量的简单服务器选择器。重新连接可能需要几秒钟。这不影响本地存储的云变量。
+- 两个导航变量只接受 `http:`、`https:`、`data:`、`file:` 和 `mailto:` URL。其他一律忽略。`data:` URL 会在新标签页中打开，因为浏览器阻止顶层导航到 `data:`。`mailto:` URL 会在当前标签页中打开，因为在新标签页中打开会留下一个空标签页。
+- `☁ open link` 使用 `window.open`，所以弹出窗口拦截器可能静默丢弃它。如果浏览器很严格，请从项目中的点击或按键触发它。
+- `☁ set clipboard` 调用 `navigator.clipboard.writeText`。剪贴板写入需要权限和安全上下文；失败不会回报给项目。
+- `☁ room id` 把新的同步 ID 构造成 `<original project id>-<value>`。把它设为空字符串会恢复原始 ID。只有得到相同结果的 ID 的玩家才能互相看到，这使它成为一个不需要额外变量的房间选择器。重新连接需要一点时间，本地存储的云值不受影响。
 
 ## 运行代码
 
 ### ☁ eval
 
-::::warning
-这需要单独的"不安全的特殊云行为"选项。不安全的行为让打包项目在正常项目沙箱之外运行任意代码。根据您打包的内容，这可以给项目对其运行的电脑的完全控制权，包括安装恶意软件。除非您信任该项目并实际使用此功能，否则请保持关闭。
-::::
+:::warning
+`☁ eval` 需要单独的 **unsafe** 选项（`cloudVariables.unsafeCloudBehaviors`）。不安全行为在项目沙盒之外运行任意 JavaScript。取决于环境，这会给项目对机器的完全控制权，包括安装恶意软件。除非你信任该项目并且需要该功能，否则请保持关闭。
+:::
 
-设置 `☁ eval`，其值会作为 JavaScript 运行。结果写入 `☁ eval output`，错误写入 `☁ eval error`。如果代码返回一个 [Promise](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Promise)，解析值或拒绝错误会在它结算时写入这些变量。设置 `☁ eval` 会立即返回，因此输出变量可能不会在同一帧更新。
+设置 `☁ eval` 会用 `eval` 把该值作为 JavaScript 运行。结果写入 `☁ eval output`；异常或拒绝写入 `☁ eval error`。非原始值会被转换成字符串。如果代码返回 Promise，最终的值或拒绝会在它完成时写入，所以输出可能不会在同一帧出现。
 
 ## 另请参阅
 

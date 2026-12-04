@@ -3,33 +3,55 @@ title: The find bar
 sidebar_position: 13
 ---
 
-The find bar is a search box built into the editor's tab row (next to the Code, Costumes, and Sounds tabs). It jumps you straight to a block, variable, custom block, costume, or sound in the current sprite, which makes navigating large projects far quicker than scrolling.
+The find bar is a search box built into the editor. It searches the current sprite or stage for blocks, variables, custom blocks, costumes, and sounds, then scrolls the workspace to the result. It is faster than hunting through a large project by scrolling.
+
+Bilup ships the find bar as a native part of the editor. The older [addon](/editor/addons) of the same name is still present, but the built-in bar is the one in the tab row.
 
 ## Opening it
 
-Press `Ctrl+F` (`Cmd+F` on macOS) to focus the find bar, or click it. On narrow windows it collapses to a magnifier icon that expands when clicked. The find bar is available on the Code, Costumes, and Sounds tabs.
+Press `Ctrl+F` (`Cmd+F` on macOS) to focus the find bar, or click the search field. The bar sits in the tab row next to Code, Costumes, and Sounds. On a narrow window it collapses to a magnifier button that expands when clicked.
 
-## What it finds
+The bar appears on the Code, Costumes, and Sounds tabs. It is not available in the project player.
 
-On the **Code** tab, typing filters a dropdown of matches in the current sprite or stage:
+## What it searches
 
-- Hat blocks: `when green flag clicked`, `when I receive`, broadcasts, clone starts, and other event hats.
+On the **Code** tab, the bar searches the blocks of the current sprite or stage:
+
+- Hat blocks, including green flag, broadcast, and clone hats.
 - Custom block definitions.
-- Ordinary blocks, matched by name or by the text in their inputs.
-- Variables and lists (both global and per-sprite, labelled accordingly).
+- Ordinary blocks, matched by their block text.
+- Text inside block inputs, including shadow blocks. A value typed into a `say` or `set variable` input is found even though it is not a block of its own.
+- Variables and lists, both global and local, with their scope shown.
 
-On the **Costumes** and **Sounds** tabs, it searches the names of that sprite's costumes or sounds and jumps the list to your pick.
+On the **Costumes** and **Sounds** tabs, the bar searches the names of that sprite's costumes or sounds and jumps the list to your choice.
 
-## Navigating results
+The search covers the editing target: the selected sprite, or the stage. To search another sprite, select it first. Each sprite keeps its own blocks and assets, so results do not cross into other sprites.
 
-- **Arrow Up / Down** move through the dropdown; **Enter** goes to the next match.
+## Filters
+
+Two buttons control matching:
+
+| Button | Effect |
+| --- | --- |
+| **Aa** | Case-sensitive matching. Without it, case is ignored. |
+| `.*` | Regular expression matching. The pattern is applied to the block text and its inputs. |
+
+The filters apply to the current search immediately. Click the active button again to turn it off. Results update as you type; a very large sprite may take a moment to filter.
+
+## Jumping to results
+
+- **Arrow Up** and **Arrow Down** move through the result list.
+- **Enter** goes to the selected result.
 - **F3** and **Shift+F3** step forward and back through matches.
-- **Escape** clears the search, then closes the bar.
-- Selecting a result **scrolls the workspace to that block** so it is in view.
+- **Escape** clears the search, then closes the dropdown.
 
-When a match appears in several places (a variable used many times, or a custom block with several callers), a small **carousel** shows `current / total` with arrows; cycle through each occurrence with the left/right arrows and the workspace scrolls to each in turn.
+Selecting a result scrolls the workspace so the block is in view and briefly highlights it.
 
-You can toggle **case-sensitive** matching (the `Aa` button) and **regular expression** matching (the `.*` button). Shift-clicking or middle-clicking a block in the workspace opens the find bar focused on that block's variable, custom block, or broadcast, as a reverse lookup.
+When a block or variable appears in several places, the bar shows a small carousel with `current / total` and arrows. Use the arrows to cycle through each occurrence; the workspace follows each one.
+
+## Reverse lookup
+
+Shift-click or middle-click a block in the workspace to open the find bar focused on the thing that block refers to: its variable, custom block, or broadcast. This is a quick way to find every use of a definition without typing its name.
 
 ## See also
 

@@ -5,68 +5,103 @@ sidebar_position: 2
 
 # JavaScript 与编译器
 
-JavaScript 以三种方式出现在 Bilup 中：**编译器**会自动将您的积木转换为 JavaScript 以提高速度，**补丁扩展**提供 `js (...)` 积木让您在项目中运行自己的 JavaScript，**扩展系统**让您用 JavaScript 编写自己的完整积木。本页涵盖这三者。
+JavaScript 在 Bilup 里出现在三个地方：**编译器**，它自动把积木变成 JavaScript；**Patching 扩展**，它运行你在项目里写的代码片段；以及**扩展**，它们添加用 JavaScript 写的积木。本页讲前两个，以及它们背后的全局对象。
 
 ## 编译器
 
-每次项目运行时，Bilup 都会将您的脚本编译为浏览器可以直接运行的 JavaScript，而不是逐个解释积木。这是项目在 Bilup 中比原版 Scratch 运行快得多的主要原因。它是自动发生的，无需开启任何东西，结果与积木在 Scratch 中的行为相同（除了更快）。
+Bilup 在脚本首次运行时编译它，然后保留编译后的形式。这就是同一个项目比在 Scratch 里快得多的原因。编译器默认开启，脚本首次触发时短暂的停顿就是那次编译。
 
-脚本在首次运行时编译。如果项目似乎在脚本首次触发时短暂停顿，那就是编译发生了一次；它不会重复。
+你很少需要去想它。有两种情况值得了解：
 
-您几乎不需要考虑编译器。您可能需要考虑它的两种情况：
+- **调试与 Scratch 的差异。** 关掉编译器，看看它是否有责任。见[禁用编译器](/advanced/disable-compiler)。
+- **阅读输出。** 生成的代码没有格式、没有注释，而且名字像 `b0`。它适合用来检查某个积木做了什么，不适合用来学 JavaScript。
 
-- **调试编译器 bug。** 如果脚本在 Bilup 中的行为与在 Scratch 中不同，您可以关闭编译器检查是否是编译器的错。请参阅[禁用编译器](/advanced/disable-compiler)。
-- **查看生成的代码**（见下文）。
-
-## 在项目内部运行 JavaScript
-
-[**补丁扩展**](/extensions/patching) 添加了可运行您在项目中直接编写的 JavaScript 的积木：
-
-- **报告型** `js (...)`，返回 JavaScript 表达式的值，
-- **布尔型** `js (...)`，用于条件判断，
-- **命令型** `js (...)`，运行一条语句。
-
-由于 JavaScript 被拼接到编译输出中，这些积木只在编译器开启时工作；禁用编译器后它们会抛出"补丁积木需要编译器"。这是直接的"粘贴一些 JavaScript"路径，与页面上运行的任何代码一样，只运行您理解的 JavaScript。
-
-## 用 JavaScript 编写自己的积木
-
-如果您需要的不仅仅是一行内表达式（调用 Web API、使用浏览器功能或添加可复用的自己的积木），请编写一个**非沙箱扩展**。非沙箱扩展在与编辑器相同的上下文中运行，可以完全访问 VM、渲染器以及 `fetch` 和 `localStorage` 等普通浏览器 API。
-
-这是真正的编程任务，不是积木。完整指南在[构建扩展](/building-extensions/introduction)，非沙箱环境的具体细节在[非沙箱扩展](/building-extensions/unsandboxed)。您可以通过 [`extension` URL 参数](/advanced/url-parameters#extension) 从 URL 加载扩展：
-
-```
-https://com.bilup.org/?extension=https://example.com/extension.js
-```
-
-::::warning
-非沙箱扩展以完全访问权限在页面上运行。只加载来自可信来源的扩展。恶意扩展可以做您的浏览器能做的任何事情。
-::::
-
-## 查看生成的 JavaScript
-
-Bilup 生成的 JavaScript **不是为人类阅读或编辑而设计的**。它针对速度和兼容性进行了优化，而不是可读性。例如，读取列表项可能编译为 `(b1.value[(b0.value | 0) - 1] ?? "")`，其中 `b0` 和 `b1` 是内部变量名。没有格式，也没有注释。
-
-如果您仍然想查看，请在启动项目前打开浏览器的 JavaScript 控制台并运行：
+要把它打印到控制台，请在你关心的脚本开始之前运行这句：
 
 ```js
 vm.enableDebug();
 ```
 
-每个脚本编译时，其编译后的 JavaScript 都会记录到控制台。要关闭日志：
+每个脚本在编译时会打印出来。用 `vm.disableDebug()` 停止；更早编译的脚本不会再打印，直到它们重新编译。
+
+## 从项目里运行 JavaScript
+
+[Patching 扩展](/extensions/patching)添加三个积木，拼写都是 `js (...)`：
+
+| 积木 | 类型 | 用途 |
+| --- | --- | --- |
+| `js (1 * 3)` | 报告器 | 求一个表达式的值并报告它。 |
+| `js (1 === 1)` | 布尔 | 把表达式当作条件求值。 |
+| `js (console.log("hello"))` | 命令 | 为了副作用而执行语句。 |
+
+从**添加扩展 → Patching（Add Extension → Patching）**加载它。代码被放进编译后的脚本里，所以编译器必须开着；关掉时这些积木会抛出 `Patching blocks require the compiler`。
+
+代码在编译后脚本的作用域里运行，那里存在这些名字：
+
+| 名字 | 它是什么 |
+| --- | --- |
+| `target` | 运行该脚本的角色或舞台。 |
+| `runtime` | 运行时：舞台尺寸、目标对象、全局状态。 |
+| `stage` | 舞台目标对象。 |
+| `thread` | 当前线程（进阶）。 |
+
+所以包含 `target.x` 的报告器报告角色的 x 位置，包含 `console.log(runtime.stageWidth)` 的命令会打印舞台宽度。命令形式接受由分号分隔的多条语句；报告器和布尔形式期望一个表达式，并且不允许 `return`。
+
+## 控制台
+
+每个运行项目的页面都会设置 `window.vm`，所以 `vm` 在浏览器控制台里可用。打开开发者工具（大多数浏览器里是 `F12`，或用浏览器菜单），选择 **Console**，然后试试：
 
 ```js
-vm.disableDebug();
+vm.greenFlag();
+vm.stopAll();
+vm.setFramerate(60);
+vm.setTurboMode(true);
+vm.runtime.stageWidth;
+vm.runtime.targets.map(t => t.getName());
 ```
 
-如果您想**学习** Scratch 项目在 JavaScript 中会是什么样子，编译器输出不是合适的工具。请改用像 [Leopard](https://leopardjs.com/) 这样的项目转 JavaScript 转换器，它会产生干净、可读的代码。
+在桌面版中，打开 **View → Toggle Developer Tools**。
 
-## 使用自定义代码打包
+`vm` 是实时的：改动立即生效，而且没有撤销。
 
-要将项目作为独立 HTML 文件或应用发布，请使用[Bilup 打包器](/packager/overview)。打包器将编译后的运行时与您的项目捆绑在一起，使其在任何地方都能运行，无需编辑器。
+## 什么是真正的全局
+
+| 全局 | 何时存在 | 它是什么 |
+| --- | --- | --- |
+| `vm` / `window.vm` | VM 挂载之后 | 正在运行的 `VirtualMachine`。 |
+| `Scratch` | 非沙箱扩展加载之后 | 扩展 API 对象。 |
+| `Scratch.vm` | 与 `Scratch` 一起 | 同一个 VM。 |
+| `Scratch.renderer` | 与 `Scratch` 一起 | `RenderWebGL` 实例。 |
+| `Scratch.renderer.canvas` | 与 `Scratch` 一起 | WebGL 画布。 |
+| `Scratch.gui` | 与 `Scratch` 一起 | `getBlockly()`、`getBlocklyEagerly()`、`wm`、`git`。 |
+| `Scratch.translate` | 与 `Scratch` 一起 | 翻译辅助函数。 |
+| `ScratchBlocks` | 编辑器工作区加载之后 | Blockly 实例。 |
+
+有两个人们期待的名字**并不**存在：`Scratch.canvas`（请用 `Scratch.renderer.canvas`）和 `Scratch.addons`（插件没有全局 API 对象）。
+
+`Scratch` 只在非沙箱扩展加载期间被赋值，之后保留下来。如果你没有加载过这样的扩展，请用 `vm`。
+
+## 安全
+
+编辑器页面上 JavaScript 周围没有沙箱。
+
+Patching 代码、非沙箱扩展和控制台片段都与编辑器运行在同一个页面里。那个页面有你的 Bilup 会话、本地存储里的设置、项目，以及带你 Cookie 的网络访问。它们中的任何一个都能读取或改动这一切。
+
+Bilup 在运行项目 JavaScript 之前会警告。带 Patching 积木的项目会显示**此项目包含 JavaScript Patching 积木。**，随后是：*"JavaScript Patching 以对 Bilup 的完全访问权限运行。它可能窃取你的登录会话、接管你的账号、读取或修改项目与设置，或运行其他恶意代码。只有在你信任此项目作者时才继续。"*
+
+- 把 `js (...)` 积木、扩展 URL 和控制台片段当成同一件事：你选择要运行的代码。
+- 不要粘贴陌生人的片段。"粘贴这个以解锁 X"是常见的攻击手法。
+- `Scratch.canFetch`、`Scratch.canOpenWindow` 和其他 `can*` 辅助函数向安全管理器请求同意。它们不是沙箱；无视它们的代码不会被阻止。
+
+扩展比一堆 `js (...)` 积木更容易审查，因为它的代码在一个文件里。无论如何，它都以完全访问权限运行。
+
+## 打包
+
+[Packager](/packager/overview)把编译后的运行时与项目打包在一起，所以依赖编译器的代码在编辑器外也能继续工作。它不是安全边界：同样的 JavaScript 在打包后的页面里运行。
 
 ## 另请参阅
 
-- [补丁扩展](/extensions/patching)
+- [Patching 扩展](/extensions/patching)
 - [禁用编译器](/advanced/disable-compiler)
+- [非沙箱扩展](/building-extensions/unsandboxed)
 - [构建扩展](/building-extensions/introduction)
-- [URL 参数](/advanced/url-parameters)

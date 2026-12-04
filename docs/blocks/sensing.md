@@ -3,48 +3,71 @@ title: Sensing blocks
 sidebar_position: 7
 ---
 
-Sensing blocks read the world around a script: collisions, the mouse and keyboard, the timer, the date, and the properties of other sprites.
+Sensing blocks read the world around a script: collisions, the pointer and keyboard, the timer, the date, and the properties of other sprites. Most are reporters or booleans, so they plug into other blocks rather than standing alone. When the stage is selected, the sprite-only blocks (touching, distance, drag mode) are hidden.
 
-## Touching and distance
+## Collisions and distance
 
-- **touching `mouse-pointer` / edge / sprite ?** reports whether the sprite is touching a target.
-- **touching color `[#color]` ?** reports whether the sprite touches a colour on screen.
-- **color `[#color]` is touching `[#color]` ?** reports whether one colour on the sprite touches another colour.
-- **distance to `mouse-pointer` / sprite** reports the distance in pixels.
+| Block | Notes |
+| --- | --- |
+| `touching (mouse-pointer)?` | Menu: `mouse-pointer`, `edge`, or any sprite. |
+| `touching color (#color)?` | True when any pixel of this sprite overlaps that colour on screen. |
+| `color (#color) is touching (#color)?` | Compares a colour on this sprite against a colour elsewhere on screen. |
+| `distance to (mouse-pointer)` | Distance in pixels from this sprite to a target or the pointer. |
+
+Collision checks use the costume's visible pixels, not its bounding box, so a hollow costume does not register a hit in its empty centre. Removing fencing lets these blocks detect off-stage positions too.
 
 ## Asking and answering
 
-- **ask `What's your name?` and wait** shows an input box and pauses until the user answers.
-- **answer** reports the most recent answer.
+| Block | Notes |
+| --- | --- |
+| `ask (What's your name?) and wait` | Shows an input box and pauses this script until the answer arrives. |
+| `answer` | The most recent answer, as text. |
 
-## Mouse and keyboard
+Questions are queued: if two sprites ask at once, the second question waits until the first is answered. Stopping the project clears the queue.
 
-- **mouse down?** reports whether the mouse button is held.
-- **mouse x** / **mouse y** report the pointer's position.
-- **key `space` pressed?** reports whether a key is held.
-- **set drag mode `draggable` / `not draggable`** controls whether the player can drag this sprite.
+## Pointer and keyboard
 
-## Values and properties
+| Block | Notes |
+| --- | --- |
+| `key (space) pressed?` | True while the key is held. The menu includes letters, arrows, and `any`. |
+| `mouse down?` | True while any mouse button is held. |
+| `mouse x` / `mouse y` | Pointer position in stage coordinates. |
+| `set drag mode (draggable)` | Menu: `draggable`, `not draggable`. Sprite only. |
 
-- **loudness** reports the microphone input level (0 to 100).
-- **timer** reports seconds since the timer last reset; **reset timer** sets it to zero.
-- **`backdrop #` of `Stage` / property of sprite** reports a property (x, y, direction, costume, size, volume, variables, and so on) of another sprite or the stage.
-- **current `year` / `month` / `date` / `day of week` / `hour` / `minute` / `second`** reports a piece of the current date and time.
-- **days since 2000** reports the number of days (with fraction) since the year 2000.
-- **username** reports the signed-in player's username, when available.
+`mouse down?` does not distinguish buttons. The Bilup Blocks extension adds a per-button version; see [Bilup extras](/blocks/bilup-extras).
 
-## Bilup and TurboWarp extras
+## Stage, time, and sound
 
-- **online?** This `sensing_online` boolean reports whether the device currently has a network connection (`navigator.onLine`).
-- **stage width** (`sensing_stagewidth`) reports the stage width in pixels (480 by default, but the [stage size](/editor/stage) can be changed).
-- **stage height** (`sensing_stageheight`) reports the stage height in pixels (360 by default).
+| Block | Notes |
+| --- | --- |
+| `stage width` / `stage height` | Stage size in pixels, 480 by 360 by default. Bilup only. |
+| `loudness` | Microphone level from 0 to 100. Reports -1 when no microphone is available. |
+| `timer` | Seconds since the timer was last reset or the project started. |
+| `reset timer` | Sets the timer back to 0. |
+| `current (year)` | Menu: `year`, `month`, `date`, `day of week`, `hour`, `minute`, `second`. |
+| `days since 2000` | Days with a fractional part since 1 January 2000. |
+| `online?` | True when the device reports a network connection. Bilup only. |
+| `username` | The signed-in user's name, or an empty string when nobody is signed in. |
 
-There is also a **loudness > `10`?** style boolean used by the `when ... >` hat.
+## Other sprites
 
-See [Bilup extras](/blocks/bilup-extras).
+| Block | Notes |
+| --- | --- |
+| `(x position) of (Stage)` | Reads a property of another sprite or the stage. Menu: `x position`, `y position`, `direction`, `costume #`, `costume name`, `size`, `volume`, `backdrop #`, `backdrop name`. |
+
+The second menu also lists the target's variables, so `(score) of (Player)` works without making the variable global. Reading a property the target does not have returns 0.
+
+## Examples
+
+**Drag and drop.** `set drag mode (draggable)` on the sprite, then `wait until <not <touching (mouse-pointer)?>>` to detect the end of a drag before snapping to a grid.
+
+**Stopwatch.** `reset timer` at the start, then `timer` inside a `forever` loop with `join (Time: ) (round (timer))` to display elapsed seconds.
+
+**Follow the leader.** A follower sprite uses `(x position) of (Leader)` and `(y position) of (Leader)` in a `glide` block, so the leader's own script does not need to know the follower exists.
 
 ## See also
 
 - [Events blocks](/blocks/events) for `when key pressed` and `when this sprite clicked`
 - [Operators blocks](/blocks/operators) for comparing sensed values
+- [Custom stage size](/advanced/custom-stage-size)
 - [Bilup extras](/blocks/bilup-extras)

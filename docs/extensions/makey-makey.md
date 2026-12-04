@@ -5,38 +5,49 @@ sidebar_position: 11
 
 # Makey Makey
 
-The **Makey Makey** extension adds blocks for reacting to a Makey Makey board, a small circuit board (by JoyLabz) that turns everyday conductive objects, like bananas or a drawing in pencil, into keys. It is built in and compatible with Scratch.
+The **Makey Makey** extension adds hat blocks that react to keys, including sequences of arrow keys. A Makey Makey board (made by JoyLabz) plugs in over USB and behaves like a keyboard, so touching a banana wired to it sends an ordinary key press. The extension is bundled with the editor and keeps the same IDs and block text as Scratch.
 
 Load it from **Add Extension** and choose **Makey Makey**.
 
-## How it works
-
-A Makey Makey plugs into your computer over USB and pretends to be a keyboard. When you complete a circuit by touching a connected object, it sends a key press. These blocks are just a friendlier way to respond to those key presses, so no special driver or Bluetooth is needed, only the board plugged in.
-
 ## Blocks
 
-### when `[key]` key pressed
+### when `[KEY]` key pressed
 
 ```scratch
-when (space v) key pressed
+when [space] key pressed
 ```
 
-A hat block that runs when the given key is pressed. The dropdown includes **space**, the four **arrow** keys, and letter keys, matching the pads on the Makey Makey.
+A hat that runs when the selected key is pressed. The menu offers **space**, the four **arrow** keys, and the letters **w**, **a**, **s**, **d**, **f** and **g** — the keys a Makey Makey's front and back connectors are labelled with. The input accepts a reporter, so the key can be chosen at runtime.
 
-### when `[sequence]` pressed in order
+### when `[SEQUENCE]` pressed in order
 
 ```scratch
-when (left up right v) pressed in order
+when [left up right] pressed in order
 ```
 
-A hat block that runs only when a sequence of keys is pressed in the right order, so you can build combos and secret codes. The menu offers preset sequences (including the classic up-up-down-down arrow patterns).
+A hat that runs when a sequence of arrow keys is pressed in the right order. The dropdown contains ready-made sequences such as left–up–right, up–down, and the up-up-down-down-left-right-left-right pattern, plus shorter reversed forms. The extension keeps a small rolling buffer of recent keys and compares the end of it with the sequence, so the keys must be pressed one after another without an unrelated key in between.
+
+## Hardware
+
+A Makey Makey needs no pairing and no driver. Plug it into USB, connect objects to its clips, and the board sends keystrokes. Because the board is just a keyboard, the blocks also fire when you press the same keys on a normal keyboard, which is useful for testing a project without the hardware.
+
+No connection dialog appears for this extension, because there is no Bluetooth or Scratch Link step. It needs the browser window to have focus; a project in a background tab does not receive the keys.
 
 ## Tips
 
-- You do not strictly need a Makey Makey to test these; because they respond to ordinary key presses, the same-named keyboard keys trigger them too.
-- The *pressed in order* block is handy for cheat codes and rhythm inputs.
+- Alligator clips on conductive objects (fruit, pencil graphite, foil, water) work best when the person also holds the earth clip.
+- The front connectors send the arrow and space keys; the back connectors send w, a, s, d, f and g. Match the block's key to the header you plugged into.
+- Dry objects stop conducting. If a key stops responding, check the clip contact before changing the project.
+- Use *when [SEQUENCE] pressed in order* for hidden shortcuts, and single-key hats for the main controls.
+
+## Safe use
+
+The extension only listens for key presses. It does not read other input, does not need internet access, and does not open a device connection. Key presses are not stored beyond the short sequence buffer, and nothing is uploaded.
+
+Keep the board away from mains-powered devices: a Makey Makey is designed for low-voltage classroom circuits, not for anything that plugs into a wall outlet.
 
 ## See also
 
 - [Sensing blocks](/blocks/sensing)
+- [Events blocks](/blocks/events)
 - [Extensions Overview](/extensions/overview)

@@ -5,49 +5,60 @@ sidebar_position: 3
 
 # 构建与运行
 
-本页介绍设置本地 Bilup 编辑器构建的步骤。示例使用 scratch-gui，因为那是大多数开发发生的地方，但相同的克隆和链接模式适用于其他引擎包。
+本页带你走一遍本地 Bilup 构建。示例使用 scratch-gui，因为大部分开发都在那里进行。VM、桌面应用和文档站点各有自己的步骤，放在最后。
 
-## 先决条件
+## 前置条件
 
-- [Git](https://git-scm.com/)
-- [Node.js](https://nodejs.org/) v20（v18 或更高版本可能也可以，但 v20 是我们开发的目标）
-- [pnpm](https://pnpm.io/)，scratch-gui 使用的包管理器
+- [Git](https://git-scm.com/)。
+- [Node.js](https://nodejs.org/) 20。编辑器 CI 使用 Node 20。
+- [pnpm](https://pnpm.io/) 10，用于 scratch-gui。仓库提供 `pnpm-lock.yaml`（lockfile 版本 9），CI 安装 pnpm 10。
+- 磁盘空间。编辑器构建及其依赖占几 GB。
 
-构建编辑器可能需要几个 GB 的磁盘空间和内存，所以给它留出空间。
+首次生产构建会运行 `scripts/prepublish.mjs`，它会下载库资源。请给它网络访问。
 
-## 并排克隆各包
-
-引擎包通过相对路径相互链接，因此它们必须位于同一个父目录中作为同级。
+## 克隆编辑器
 
 ```bash
 mkdir bilup
 cd bilup
 git clone https://github.com/Bilup/scratch-gui
+cd scratch-gui
+```
+
+这对界面开发已经够用。`scratch-gui/package.json` 从 `develop-builds` 这类 GitHub 分支解析 `scratch-vm`、`scratch-render`、`scratch-blocks` 和 `scratch-paint`。
+
+如果你还需要修改某个引擎包，用完全相同的目录名把它克隆为同级副本：
+
+```bash
+cd ..
 git clone https://github.com/Bilup/scratch-vm
 git clone https://github.com/Bilup/scratch-blocks
 git clone https://github.com/Bilup/scratch-render
 git clone https://github.com/Bilup/scratch-paint
 ```
 
-您只需要打算更改的包。如果您只是修改编辑器 UI，只克隆 scratch-gui 就够了；它的依赖回退到 `package.json` 中固定的版本。
+## 安装与链接
 
-## 安装并链接
-
-从 `scratch-gui` 开始：
+在 `scratch-gui` 中：
 
 ```bash
-cd scratch-gui
 pnpm install
 pnpm run link
 ```
 
-`pnpm run link` 将同级检出 symlink 到 scratch-gui：
+`link` 是可选的。它用你本地的同级副本替换下载的副本。脚本是：
 
-```
-pnpm link ../scratch-vm ../scratch-blocks ../scratch-render ../scratch-paint
+```bash
+npm link scratch-vm scratch-blocks scratch-render scratch-paint
 ```
 
-链接后，您在这些包中所做的更改会被 scratch-gui 构建拾取。如果链接后安装重置了链接，只需再次运行 `pnpm run link`。还有一个 `pnpm run reinstall` 脚本，会一次性清除 `node_modules` 和 lockfile、重新安装并重新链接。
+由于脚本会调用 npm，即使安装使用 pnpm，npm 也必须在你的 `PATH` 上。如果安装时 GitHub 依赖失败并报 `Permission denied (publickey)`，请像 CI 那样配置 git 对这些地址使用 HTTPS：
+
+```bash
+git config --global url."https://github.com/".insteadOf "git@github.com:"
+```
+
+有一个 `reinstall` 脚本，但它是为 npm 写的：它删除 `node_modules` 和 `package-lock.json`，然后运行 `npm i` 和 `npm run link`。在 pnpm 检出的目录里，请自己删除 `node_modules`，再运行一次 `pnpm install`。
 
 ## 运行开发服务器
 
@@ -55,61 +66,92 @@ pnpm link ../scratch-vm ../scratch-blocks ../scratch-render ../scratch-paint
 pnpm start
 ```
 
-这会启动 webpack-dev-server。打开 [http://localhost:8601/](http://localhost:8601/)。开发服务器也镜像生产路由，因此 `/editor` 是编辑器，`/embed.html` 是嵌入播放器，社区客户端路由也会被提供。
+除非设置了 `PORT`，否则它会在 8601 端口运行 `webpack-dev-server`。打开 [http://localhost:8601/](http://localhost:8601/)。开发服务器提供的页面和生产构建相同：
+
+| URL | 页面 |
+| --- | --- |
+| `/` 或 `/editor.html` | 编辑器 |
+| `/embed.html` | 嵌入播放器 |
+| `/player.html` | 播放器 |
+| `/addons.html` | 插件设置 |
 
 ## 生产构建
 
 ```bash
-NODE_ENV=production pnpm run build
+pnpm run build
 ```
 
-`pnpm run build` 清理 `build/` 和 `dist/` 目录并运行 webpack。设置 `NODE_ENV=production` 会在 `build/` 下产生一个压缩的、可部署的构建。
+脚本会运行 `prepublish`、清理 `build/` 和 `dist/`，并以已设置好的 `NODE_ENV=production` 运行 webpack。你不需要在命令前加 `NODE_ENV=production`。
 
-## Lint 与格式化
+输出是：
+
+- `build/`，用于静态站点及其 HTML 入口。
+- `dist/scratch-gui.js`，UMD 库构建，从 `src/index.js` 导出。
+
+部署见[部署](/contributing/deploying)。
+
+## 代码检查
 
 ```bash
-pnpm run lint   # eslint 检查
-pnpm run fmt    # eslint --fix
+pnpm run lint       # eslint .
+pnpm run test:lint  # eslint . --ext .js,.jsx
 ```
 
-Lint 必须在拉取请求合并之前通过。样式规则请参阅[贡献](/contributing/guidelines)中那些不会被自动捕获的（无代码注释、无长破折号）。
+`package.json` 里没有格式化脚本。拉取请求合并前，lint 必须通过。
 
-## 其他包
+## scratch-vm
 
-### scratch-vm
-
-scratch-vm 使用 npm 和自己的脚本：
+VM 使用 npm 和它自己的 tap 测试套件：
 
 ```bash
 cd scratch-vm
 npm install
 npm run lint
-npm run tap          # 所有测试
-npm run tap:unit     # 仅单元测试
-npx tap test/unit/<file>.js   # 单个文件
+npm run tap            # all tests
+npm run tap:unit       # unit tests only
+npx tap test/unit/<file>.js
 ```
 
-### scratch-blocks
+修改积木通常需要一个对应的测试夹具。见[测试](/contributing/testing)。
 
-scratch-blocks `core/` 下的编辑用 Google Closure 编译，因此仅仅重建是不够的。将 `node_modules/.bin` 放在 `PATH` 上后，运行：
+## 桌面应用
+
+桌面仓库没有 lockfile。它的 README 使用 npm，而它的 CI 安装 Yarn。本地开发请按 README 来：
 
 ```bash
-node universal-python.js build.py
+git clone --recursive https://github.com/Bilup/desktop
+cd desktop
+npm i
+npm run fetch
+npm run webpack:prod
+npm run electron:package:dir
 ```
 
-您添加的任何新符号都必须在 `goog.global` 块中导出，否则 Closure 会从构建中剥离它们。
-
-### bilup-api
-
-社区后端是一个 Go 服务。安装了 Go 后：
+开发时，在两个终端里分别运行渲染进程 watcher 和 Electron：
 
 ```bash
-cd bilup-api
-go build .
-./bilup-api
+npm run webpack:watch
+npm run electron:start
 ```
 
-它将数据存储为 `data/` 下的扁平 JSON，并且在没有任何额外配置的情况下，为项目文件回退到本地 `data/blobs/` 目录，因此您可以在没有云设置的情况下运行它。
+安装包由 `release-automation/build.mjs` 生成。
+
+## 文档站点
+
+本站点是 Docusaurus 3，使用 npm：
+
+```bash
+cd docs
+npm install
+npm start        # local dev server
+npm run build    # production build
+```
+
+CI 在拉取请求上运行 `npm ci` 和 `npm run build`；见[部署](/contributing/deploying)。
+
+## Go 服务
+
+`api` 和 `accounts-api` 是 Go 服务。它们由各自的 README 说明，不使用 JavaScript 工具链构建。链接见[贡献概览](/contributing/overview)。
 
 ## 另请参阅
 

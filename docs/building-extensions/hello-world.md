@@ -45,7 +45,7 @@ Scratch.extensions.register(new HelloWorld());
 
 `Scratch` is the global object Bilup hands to every extension. `Scratch.extensions.register` is how your extension tells Bilup it exists. The class name (`HelloWorld`) does not matter and does not need to be unique.
 
-Call `register()` **exactly once**. If you never call it, Bilup waits forever for your extension to load. If you call it more than once, the behavior is undefined.
+Call `register()` once **per extension object**. If you never call it, Bilup waits for your extension until the load times out, and the blocks never appear. One file may register more than one extension object; each one becomes a separate category, and registrations that happen after an `await` are picked up too.
 
 ## getInfo()
 
@@ -69,7 +69,7 @@ After you call `register()`, Bilup calls `getInfo()` on your object to learn abo
 
 | Field | Type | Description |
 |:-:|:-:|:--|
-| `id` | string | A unique ID for this extension. No two loaded extensions can share an ID. Use only `a-z` and `0-9`, no spaces or symbols. It becomes part of every block's internal opcode and **must never change** once projects use it. |
+| `id` | string | A unique ID for this extension. No two loaded extensions can share an ID, and Bilup rejects anything that is not letters and digits (`/^[a-z0-9]+$/i`), so no spaces, dashes, or symbols. It becomes part of every block's internal opcode and **must never change** once projects use it. |
 | `name` | string | The name shown in the palette. Defaults to the `id` if omitted. |
 | `blocks` | array | The blocks this extension provides. |
 
@@ -78,6 +78,7 @@ Each block object commonly has:
 | Field | Type | Description |
 |:-:|:-:|:--|
 | `opcode` | string | The name of the method that runs when the block runs. `opcode: 'hello'` runs `this.hello()`. Must be unique within the extension. |
+| `func` | string | Optional. The name of the method to run, when it should differ from `opcode`. Useful if you want to rename the method later without touching the opcode. |
 | `blockType` | `Scratch.BlockType.*` | The block's shape and behavior. See below. |
 | `text` | string | The label shown on the block. Argument placeholders go here (next page). |
 | `arguments` | object | Optional. Covered in [Dealing with inputs](/building-extensions/inputs). |
@@ -92,7 +93,7 @@ The common block types:
 | `Scratch.BlockType.HAT` | Starts a script on a condition | when loudness > 10 |
 | `Scratch.BlockType.EVENT` | Starts a script on an event | when this sprite clicked |
 
-`HAT` and `EVENT` are covered in [Events and hats](/building-extensions/hats). `CONDITIONAL` and `LOOP` (C-shaped blocks) are covered in [Custom C blocks](/building-extensions/custom-c-blocks).
+`HAT` and `EVENT` are covered in [Events and hats](/building-extensions/hats). `CONDITIONAL` and `LOOP` (C-shaped blocks) are covered in [Custom C blocks](/building-extensions/custom-c-blocks). `BUTTON` and `LABEL` are not blocks at all: they put a clickable button or a line of text in the palette, and `XML` inserts raw Blockly XML. The [Scratch object API](/building-extensions/apis/scratch-api) lists every value.
 
 ## The block function
 
@@ -108,7 +109,7 @@ This is the method named by `opcode: 'hello'`. Reporter blocks return a string o
 
 Change the file, then reload the editor page. Two things make this faster:
 
-- The `?extension=` URL parameter auto-loads an extension. If your file is at `http://localhost:8080/hello-world.js`, open `https://com.bilup.org/editor?extension=http://localhost:8080/hello-world.js` to load it without going through the library.
+- The `?extension=` URL parameter auto-loads an extension. If your file is at `http://localhost:8080/hello-world.js`, open `https://com.bilup.org/editor?extension=http://localhost:8080/hello-world.js` to load it without going through the library. Repeat the parameter to load several extensions at once.
 - If changes are not showing up after a reload, use your browser's "hard refresh" (reload ignoring cache).
 
 ## Exercises

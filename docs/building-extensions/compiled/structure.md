@@ -104,32 +104,34 @@ The key mental model: `compile` runs at compile time and returns **text**. The `
 
 ## Real built-in examples
 
-Bilup's own operators are registered exactly this way. A few, verbatim from the engine:
+Bilup's own utility operators are registered exactly this way, from `scratch-vm/src/compiler/mists-utils.js`. A few of their `compile` functions, verbatim:
 
 ```js
 // number result
-power:   ({ input: i }) => `Math.pow(${i.number('A')}, ${i.number('B')})`,
-clamp:   ({ input: i }) => `Math.min(Math.max(${i.number('A')}, ${i.number('B')}), ${i.number('C')})`,
+power:   c('number', ({ input: i }) => `Math.pow(${i.number('A')}, ${i.number('B')})`),
+clamp:   c('number', ({ input: i }) => `Math.min(Math.max(${i.number('A')}, ${i.number('B')}), ${i.number('C')})`),
 
 // boolean result
-notequals: ({ input: i }) => `(${i.string('A')} !== ${i.string('B')})`,
-starts:    ({ input: i }) => `(${i.string('A')}).startsWith(${i.string('B')})`,
+notequals: c('boolean', ({ input: i }) => `(${i.string('A')} !== ${i.string('B')})`),
+starts:    c('boolean', ({ input: i }) => `(${i.string('A')}).startsWith(${i.string('B')})`),
 
 // string result
-replaceall: ({ input: i }) => `(${i.string('A')}).replaceAll(${i.string('C')}, ${i.string('B')})`,
+replaceall: c('string', ({ input: i }) => `(${i.string('A')}).replaceAll(${i.string('C')}, ${i.string('B')})`),
 
 // reaching runtime state
-stagewidth: ({ runtime }) => `${runtime}.stageWidth`,
+stagewidth: c('number', ({ runtime }) => `${runtime}.stageWidth`),
 
 // no inputs
-pi: () => 'Math.PI',
+pi: c('number', () => 'Math.PI'),
 ```
+
+`c` there is just `const c = (type, compile) => Object.freeze({type, compile});`. When you call `compiler.register` yourself you pass the same `{type, compile}` shape directly.
 
 `compile` must return a string. Wrap expressions in parentheses when precedence could bite you: an input might expand to something like `a + b`, and `${i.number('A')} ** 2` without parentheses around the input would parse wrong.
 
 ## Fallback functions
 
-The block still needs its normal method in the class (`square(args)` above). It runs when the block is not compiled: when a reporter feeds a monitor, when the compiler is disabled, or in any environment without Bilup's compiler. Keep the fallback behavior identical to the compiled version so results never differ.
+The block still needs its normal method in the class (`square(args)` above). It runs whenever the compiler is not used: with **Disable Compiler** turned on in the editor settings, in a runtime without Bilup's compiler, and inside any code path the compiler has to fall back to the interpreter for. Keep the fallback behavior identical to the compiled version so results never differ.
 
 ## Next steps
 

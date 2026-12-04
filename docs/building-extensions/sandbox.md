@@ -11,16 +11,20 @@ There are two kinds of custom extension: **sandboxed** and **unsandboxed**. Ever
 
 In Bilup, the sandbox is an `<iframe>`. A sandboxed extension runs in a cross-origin iframe that cannot reach the main page where the editor and VM live. It is isolated in its own world.
 
+The iframe is created with `sandbox="allow-scripts"` and loaded from a `blob:` URL, so its origin is opaque and different from `com.bilup.org`. It also carries a permissions policy that denies camera, microphone, geolocation, MIDI, USB, display capture, fullscreen, and the other device features listed in `tw-iframe-extension-worker.js`.
+
 That isolation means a sandboxed extension:
 
 - Cannot access Bilup internals (the VM, the runtime, the renderer)
 - Cannot read any part of the project that was not passed to it as an argument, including variables
 - Cannot interact with sprites directly
+- Cannot use the camera, the microphone, or geolocation, because the iframe is not allowed to request them
 
 It can still:
 
 - Call most public web APIs, subject to [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
 - Use many browser APIs that do not require page access, such as the [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API)
+- Fetch over the network: `Scratch.fetch` and plain `fetch` both work, since a sandboxed extension is trusted with the network by default
 
 Some other Scratch mods sandbox extensions in a `Worker` instead. Bilup uses an iframe because it is cross-origin (more secure) and exposes more web APIs.
 

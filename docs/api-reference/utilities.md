@@ -14,16 +14,17 @@ that expects a number must accept `"5"`, `true`, or `"apple"` and behave predict
 coerce inputs with `Cast` rather than raw JavaScript conversions, so your blocks match Scratch's
 rules exactly.
 
-- `Cast.toNumber(value)`: to a number, treating non-numeric input as `0` (and `NaN` as `0`).
+- `Cast.toNumber(value)`: to a number, treating non-numeric input and `NaN` as `0`.
 - `Cast.toBoolean(value)`: to a boolean using Scratch's rules (the strings `""`, `"0"`, and
-  `"false"` are false).
+  `"false"` — case-insensitive for the last one — are false).
 - `Cast.toString(value)`: to a string.
 - `Cast.compare(v1, v2)`: Scratch's comparison. Returns a negative number, `0`, or a positive
   number, comparing numerically when both look like numbers and case-insensitively otherwise.
 - `Cast.toListIndex(index, length, acceptAll)`: turn a Scratch list index (including `"last"`,
-  `"random"`, `"all"`) into a real index, or an out-of-range marker.
+  `"random"`, `"all"`) into a real index, or one of the sentinels `Cast.LIST_INVALID` and
+  `Cast.LIST_ALL`.
 - `Cast.toRgbColorList(value)` / `Cast.toRgbColorObject(value)`: parse a color (a `#rrggbb` string
-  or a decimal) into `[r, g, b]` or `{r, g, b, a}`.
+  or a decimal) into `[r, g, b]` or `{r, g, b, a}`. An unparsable hex string becomes black.
 - `Cast.isInt(value)`: whether the value is an integer (or an integer-valued string).
 - `Cast.isWhiteSpace(value)`: whether the value is `null`, empty, or only whitespace.
 
@@ -34,7 +35,8 @@ rules exactly.
 
 `Color.decimalToHex`, `Color.decimalToRgb`, `Color.hexToRgb`, `Color.rgbToHex`,
 `Color.rgbToDecimal`, `Color.hexToDecimal`, `Color.hsvToRgb`, `Color.rgbToHsv`, and
-`Color.mixRgb(rgb0, rgb1, fraction1)` to blend two colors.
+`Color.mixRgb(rgb0, rgb1, fraction1)` to blend two colors. The constants `Color.RGB_BLACK` and
+`Color.RGB_WHITE` save you from writing the objects out.
 
 ## MathUtil
 
@@ -46,17 +48,41 @@ rules exactly.
 - `MathUtil.tan(angle)`: tangent in degrees, returning `Infinity` at the poles instead of a huge
   float.
 - `MathUtil.scale(i, iMin, iMax, oMin, oMax)`: remap a number from one range to another.
-- `MathUtil.inclusiveRandIntWithout(lower, upper, excluded)`: a random integer in a range, skipping
-  one value.
+- `MathUtil.reducedSortOrdering(elts)`: the comparator the renderer uses to sort by layer.
+- `MathUtil.inclusiveRandIntWithout(lower, upper, excluded)`: a random integer in a range,
+  skipping one value.
+
+## StringUtil
+
+`util/string-util.js` (`StringUtil`):
+
+- `StringUtil.unusedName(name, existingNames)`: append `2`, `3`, … until the name is unique.
+- `StringUtil.caseInsensitiveUnusedName(name, existingNames)`: the same, ignoring case.
+- `StringUtil.withoutTrailingDigits(s)`: strip a trailing number.
+- `StringUtil.splitFirst(text, separator)`: split on the first occurrence only, returning
+  `[text, null]` when the separator is absent.
+- `StringUtil.stringify(obj)`: `JSON.stringify` that writes `Infinity`, `-Infinity` and `NaN` as
+  `0` instead of `null`, which is what project saving needs.
+- `StringUtil.replaceUnsafeChars(unsafe)`: replace `<`, `>`, `&`, `'` and `"` with their names,
+  for strings that are not user-facing (use XML escaping for those).
 
 ## Other helpers
 
-- `util/string-util.js` (`StringUtil`): string helpers, including `StringUtil.unusedName(name,
-  existing)` for de-duplicating names.
 - `util/uid.js`: generate unique IDs for blocks, variables, and targets.
-- `util/base64-util.js` (`Base64Util`): convert between base64 and byte arrays for assets.
-- `util/timer.js` (`Timer`): the millisecond timer the sequencer and blocks use.
-- `util/clone.js` (`Clone`): shallow/deep copy helpers.
+- `util/new-block-ids.js`: rewrite the IDs of a list of blocks in place, keeping internal
+  references consistent (used when pasting and sharing blocks).
+- `util/base64-util.js` (`Base64Util`): `base64ToUint8Array`, `uint8ArrayToBase64`,
+  `arrayBufferToBase64` for assets.
+- `util/timer.js` (`Timer`): the millisecond timer the sequencer and blocks use, with `time()`,
+  `start()`, `timeElapsed()`, and its own `setTimeout` that follows the runtime clock.
+- `util/clone.js` (`Clone`): `Clone.simple(original)`, a JSON round-trip deep copy that drops
+  anything JSON cannot express.
+- `util/variable-util.js` (`VariableUtil`): collect and rewrite variable references across
+  targets, used when a global variable is renamed or merged.
+- `util/get-monitor-id.js`: build the unique monitor ID for a reporter with fields.
+- `util/xml-escape.js`: escape text for scratch-blocks XML.
+- `util/async-limiter.js` (`AsyncLimiter`): run async tasks with a concurrency cap; the extension
+  loader uses it so only one unsandboxed extension registers at a time.
 - `util/log.js`: the VM's logger.
 
 ## See also

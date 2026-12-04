@@ -5,90 +5,93 @@ sidebar_position: 5
 
 # 狀態管理
 
-編輯器將其介面狀態儲存在一個 Redux store 中。本頁列出構成該 store 的實際 reducer，並解釋 action creator、選擇器和中介軟體如何圍繞它們組織。
+編輯器把介面狀態放在一個 Redux store 裡。專案本身不在 store 裡：VM 擁有目標、積木和變數，store 保存介面需要的切片，加上 VM 引用。本頁列出 `src/reducers/` 中的真實 reducer，並說明 action creator、選擇器和中介軟體如何在它們周圍配合。
 
 ## Store 形狀
 
-store 在 `src/lib/components/app-state-hoc.jsx` 中從三個頂層 reducer 建立：
+store 在 `src/lib/components/app-state-hoc.jsx` 中由三個 reducer 建立：
 
-- **`scratchGui`** 是編輯器狀態樹，在 `src/reducers/gui.js` 中建置。
-- **`locales`** 持有活動語言和 RTL 標誌（`src/reducers/locales.js`）。
-- **`scratchPaint`** 是造型編輯器自己的 store，從 scratch-paint 匯入。
+| 鍵 | Reducer | 保存 |
+| --- | --- | --- |
+| `scratchGui` | `src/reducers/gui.js` | 編輯器狀態樹 |
+| `locales` | `src/reducers/locales.js` | `locale`、`messages`、`messagesByLocale`、`isRtl` |
+| `scratchPaint` | `src/lib/tw-scratch-paint.js` | 繪畫編輯器自己的 reducer，從 scratch-paint 重新匯出 |
 
-編輯器觸及的幾乎所有內容都在 `scratchGui` 下。該切片本身在 `src/reducers/gui.js` 中用 `combineReducers` 組裝，`src/reducers/` 中每個檔案對應一個子 reducer。
+編輯器碰到的一切幾乎都在 `scratchGui` 下面。這個切片在 `src/reducers/gui.js` 中用 `combineReducers` 組裝，每個檔案一個子 reducer。讀取狀態就是 `state.scratchGui.<slice>`；繪畫狀態是例外。
 
-## Reducers
+## Reducer 清單
 
-下面的每個條目都是組合進 `scratchGui` 的真實切片，定義它的檔案在 `src/reducers/`。讀取狀態意味著 `state.scratchGui.<slice>`。
+下面每一條都是真實組合進 `scratchGui` 的切片。
 
-**專案生命週期**
+| 切片 | 檔案 | 保存什麼 |
+| --- | --- | --- |
+| `projectState` | `project-state.js` | `loadingState`、`projectId`、`projectData`、`error` |
+| `projectTitle` | `project-title.js` | 專案名稱 |
+| `projectChanged` | `project-changed.js` | 是否有未儲存的改動 |
+| `vm` | `vm.js` | 唯一的 VM 實例 |
+| `vmStatus` | `vm-status.js` | `running`、`started`、`turbo` |
+| `tw` | `tw.js` | 執行時選項：影格率、插值、編譯器選項、雲端、尺寸 |
+| `targets` | `targets.js` | `sprites`、`stage`、高亮的目標 |
+| `hoveredTarget` | `hovered-target.js` | 拖放的懸停狀態 |
+| `monitors` | `monitors.js` | 變數和清單監視器 |
+| `monitorLayout` | `monitor-layout.js` | 監視器位置 |
+| `mode` | `mode.js` | `isPlayerOnly`、`isFullScreen`、`isEmbedded`、`hasEverEnteredEditor` |
+| `editorTab` | `editor-tab.js` | `activeTabIndex` |
+| `stageSize` | `stage-size.js` | 小舞臺或大舞臺 |
+| `customStageSize` | `custom-stage-size.js` | 自訂舞臺的寬和高 |
+| `workspaceMetrics` | `workspace-metrics.js` | 每個目標的工作區滾動和縮放 |
+| `toolbox` | `toolbox.js` | 生成的積木面板 XML |
+| `modals` | `modals.js` | 哪個彈窗開著，每個彈窗一個布林值 |
+| `menus` | `menus.js` | 哪個選單列下拉選單開著 |
+| `cards` | `cards.js` | 教學卡片組 |
+| `alerts` | `alerts.js` | 警告佇列 |
+| `toast` | `toast.js` | 短暫提示訊息 |
+| `connectionModal` | `connection-modal.js` | 硬體連線對話框 |
+| `colorPicker` | `color-picker.js` | 取色器狀態 |
+| `micIndicator` | `mic-indicator.js` | 麥克風音量 |
+| `customProcedures` | `custom-procedures.js` | 自訂積木編輯器 |
+| `blockDrag` | `block-drag.js` | 正在進行的積木拖曳 |
+| `assetDrag` | `asset-drag.js` | 正在進行的造型或音效拖曳 |
+| `restoreDeletion` | `restore-deletion.js` | 「還原已刪除」動作 |
+| `timeTravel` | `time-travel.js` | 時間旅行年份（`NOW`、`2020` 以及那些玩笑變體） |
+| `theme` | `theme.js` | `{theme}`，其中 `theme` 是一個 `Theme` 實例 |
+| `mwProjectTheme` | `mw-project-theme.js` | 提示套用專案內嵌的主題 |
+| `fontsLoaded` | `fonts-loaded.js` | 主題字型是否載入完成 |
+| `timeout` | `timeout.js` | 共享的逾時輔助器 |
+| `shortcuts` | `shortcuts.js` | 自訂鍵盤快速鍵 |
+| `rotur` | `rotur.js` | Bilup Accounts 資料：`status`、`username`、`avatarUrl` |
+| `collaboration` | `collaboration.js` | 房間、連線狀態、參與者 |
 
-- `projectState`（`project-state.js`）跟蹤當前專案的載入、儲存和錯誤狀態，並匯出 `getIsError` 和 `getIsShowingProject` 等選擇器。
-- `projectTitle`（`project-title.js`）是專案名稱。
-- `projectChanged`（`project-changed.js`）跟蹤是否有未儲存的更改。
-- `autosave`（`autosave.js`）持有自動儲存狀態。
-
-**執行時和 VM**
-
-- `vm`（`vm.js`）持有唯一的 VM 實例（在這裡建立一次）和任何其他可序列化的東西。
-- `vmStatus`（`vm-status.js`）映象執行、啟動和渦輪狀態。
-- `tw`（`tw.js`）持有 TurboWarp 執行時選項：幀率、插值、編譯器選項、編譯錯誤、雲端變數存在性和平臺不匹配詳情。
-
-**目標和監視器**
-
-- `targets`（`targets.js`）是角色和舞臺列表以及正在編輯的目標。
-- `hoveredTarget`（`hovered-target.js`）跟蹤拖放的懸停角色。
-- `monitors`（`monitors.js`）持有變數和列表監視器，`monitorLayout`（`monitor-layout.js`）跟蹤它們的位置。
-
-**編輯器佈局和標籤頁**
-
-- `mode`（`mode.js`）是佈局的大切片：`isPlayerOnly`、`isFullScreen`、`isEmbedded`。它決定渲染完整編輯器還是隻渲染播放器。
-- `editorTab`（`editor-tab.js`）是活動標籤頁（程式碼、造型、聲音）。
-- `stageSize`（`stage-size.js`）和 `customStageSize`（`custom-stage-size.js`）控制舞臺尺寸。
-- `workspaceMetrics`（`workspace-metrics.js`）按目標記住積木工作區的滾動和縮放。
-- `toolbox`（`toolbox.js`）持有積木區 XML 狀態。
-
-**模態視窗、選單和覆蓋層**
-
-- `modals`（`modals.js`）是哪些模態視窗開啟的地圖（素材庫、設定、git、還原點、字型、資產、偵錯器等），由 `openModal` / `closeModal` action creator 切換。
-- `menus`（`menus.js`）跟蹤哪些選單欄下拉框開啟。
-- `cards`（`cards.js`）是教程卡片組，`alerts`（`alerts.js`）是警報佇列，`toast`（`toast.js`）是短暫的 toast 訊息。
-- `connectionModal`（`connection-modal.js`）是周邊連線狀態。
-- `colorPicker`（`color-picker.js`）支撐取色器。
-- `micIndicator`（`mic-indicator.js`）是麥克風電平指示器。
-- `onboarding`（`onboarding.js`）驅動首次執行的引導流程。
-
-**拖動、恢復和歷史**
-
-- `blockDrag`（`block-drag.js`）和 `assetDrag`（`asset-drag.js`）跟蹤進行中的拖動。
-- `restoreDeletion`（`restore-deletion.js`）支撐"恢復最後刪除的"操作。
-- `timeTravel`（`time-travel.js`）持有積木主題的"年份"，用於重新鍵控積木工作區。
-
-**主題**
-
-- `theme`（`theme.js`）持有當前 `Theme` 物件，並在它更改時應用其顏色。
-- `mwProjectTheme`（`mw-project-theme.js`）支撐應用嵌入專案中的主題的提示。請參閱[主題](/internals/theming)。
-
-**Bilup 新增和其他**
-
-- `rotur`（`rotur.js`）持有社群整合使用的 Bilup Accounts 帳戶和會話狀態。
-- `collaboration`（`collaboration.js`）持有即時協作狀態。
-- `shortcuts`（`shortcuts.js`）持有鍵盤快速鍵配置。
-- `fontsLoaded`（`fonts-loaded.js`）跟蹤字型載入，`timeout`（`timeout.js`）是一個小型共享超時切片。
+有兩種形狀容易搞錯。目前主題是 `state.scratchGui.theme.theme`，因為該切片把物件包在 `theme` 鍵裡。VM 是 `vm` 切片的初始值，只在 `vm.js` 中建立一次；它是引用，不是可序列化的資料。
 
 ## Action creator 和選擇器
 
-每個 reducer 檔案遵循相同的約定：它定義其 action 型別常量和 reducer，並預設匯出 reducer 加上它的 action creator（有時還有選擇器和它的 `initialState`）。例如 `theme.js` 匯出 `setTheme`，`vm.js` 匯出 `setVM`，`project-state.js` 在其 actions 旁邊匯出 `getIsError` 等選擇器。
+每個 reducer 檔案遵循一個約定：定義 action 類型常數，定義 reducer，把 reducer 作為預設匯出，並匯出它的 action creator（有時還有選擇器和 `initialState`）。例如 `theme.js` 匯出 `setTheme`，`vm.js` 匯出 `setVM`，`modals.js` 為每個彈窗匯出一對，如 `openSettingsModal` / `closeSettingsModal`，外加一個通用的 `closeModal`。
 
-容器直接匯入這些。`mapStateToProps` 讀取切片（或呼叫選擇器），`mapDispatchToProps` 包裹一個匯入的 action creator，使元件接收普通的回呼。模式請參閱[容器](/internals/containers)。
+選擇器是普通函式，接收一個切片值，而不是整個狀態。`src/reducers/project-state.js` 匯出 `getIsLoading`、`getIsError`、`getIsShowingProject` 等輔助函式，全部接收 `loadingState`。容器用 `state.scratchGui.projectState.loadingState` 呼叫它們。
+
+容器直接匯入這些東西。`mapStateToProps` 讀取切片或呼叫選擇器，`mapDispatchToProps` 包裝 action creator，好讓元件收到普通回呼。見[容器](/internals/containers)。
 
 ## 初始狀態和渲染模式
 
-`gui.js` 還匯出 `guiInitialState` 以及為受限檢視轉換它的輔助工具：`initPlayer`、`initFullScreen` 和 `initEmbedded`。`AppStateHOC` 在建立 store 之前應用這些，因此同樣的 reducer 可以支撐完整編輯器、播放器或嵌入，只在 `mode` 切片上有所不同。
+`gui.js` 匯出 `guiInitialState` 以及一組轉換它的輔助函式：
+
+- `initPlayer` 設定 `mode.isPlayerOnly`。
+- `initFullScreen` 設定 `mode.isFullScreen`。
+- `initEmbedded` 設定 `mode.isEmbedded` 和 `isPlayerOnly`。
+- `initTelemetryModal` 和 `initTutorialCard` 在啟動時開啟指定彈窗或卡片組。
+
+`AppStateHOC` 在建立 store 之前套用這些，所以同一批 reducer 支撐完整編輯器、播放器或嵌入頁，主要差別在 `mode`。
 
 ## 中介軟體
 
-`scratchGui` store 用一箇中間件 `guiMiddleware` 增強，定義在 `gui.js` 中。它是配置為合併快速重複 actions（leading 和 trailing，300 毫秒）的 `redux-throttle`，這防止來自 VM 的高頻更新壓垮 React。`AppStateHOC` 還包裹組合的 reducer 以在每個 action 後通知外掛系統（`AddonHooks.appStateReducer`），並在 `window.ReduxStore` 上暴露 store 供除錯和外掛使用。
+`gui.js` 匯出 `guiMiddleware`：
+
+```js
+const guiMiddleware = compose(applyMiddleware(throttle(300, {leading: true, trailing: true})));
+```
+
+它用 `redux-throttle` 合併快速重複的 action，避免高頻 VM 更新壓垮 React。`AppStateHOC` 還包住組合後的 reducer，讓外掛系統看到每個 action（`AddonHooks.appStateReducer`），並把 store 暴露為 `window.ReduxStore`，供除錯和外掛使用。
 
 ## 另請參閱
 

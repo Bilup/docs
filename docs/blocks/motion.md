@@ -3,43 +3,43 @@ title: Motion blocks
 sidebar_position: 2
 ---
 
-Motion blocks move and rotate sprites on the [stage](/editor/stage). They have no effect on the stage itself, so the palette shows a reduced set when the stage is selected. Positions use Scratch coordinates: x runs left (negative) to right (positive), y runs down (negative) to up (positive), and 0,0 is the centre.
+Motion blocks move and rotate sprites. They have no effect on the stage, so when the stage is selected the palette shows a "Stage selected: no motion blocks" label instead of the blocks. Coordinates follow Scratch: x runs left (negative) to right (positive), y runs bottom (negative) to top (positive), and 0,0 is the centre of the stage.
 
-## Moving
+## Blocks
 
-- **move `10` steps** moves the sprite forward in the direction it is facing.
-- **go to x: `0` y: `0`** jumps the sprite to an exact position.
-- **go to `random position` / `mouse-pointer` / sprite** jumps to a target, a random spot, or the mouse.
-- **glide `1` secs to x: `0` y: `0`** moves smoothly to a position over the given time.
-- **glide `1` secs to `random position` / `mouse-pointer` / sprite** glides smoothly to a target.
-- **change x by `10`** / **set x to `0`** adjusts or sets the horizontal position.
-- **change y by `10`** / **set y to `0`** adjusts or sets the vertical position.
+| Block | Shape | Notes |
+| --- | --- | --- |
+| `move (10) steps` | stack | Moves forward in the current direction. Negative values move backwards. |
+| `turn right (15) degrees` | stack | Rotates clockwise. |
+| `turn left (15) degrees` | stack | Rotates anticlockwise. |
+| `go to (mouse-pointer)` | stack | Menu: `mouse-pointer`, `random position`, or any sprite. |
+| `go to x: (0) y: (0)` | stack | Jumps to an exact position. |
+| `glide (1) secs to (mouse-pointer)` | stack | Same menu as `go to`, but interpolates over the time. |
+| `glide (1) secs to x: (0) y: (0)` | stack | Interpolates to a position. A duration of 0 jumps instantly. |
+| `point in direction (90)` | stack | 90 is right, 0 is up, -90 is left, 180 is down. |
+| `point towards (mouse-pointer)` | stack | Menu: `mouse-pointer`, `random direction`, or any sprite. |
+| `point towards x: (0) y: (0)` | stack | Faces a coordinate instead of a target. Bilup only. |
+| `point towards x: (0) y: (0) from x: (0) y: (0)` | stack | Faces from one coordinate towards another. Bilup only. |
+| `change x by (10)` / `set x to (0)` | stack | Adjusts or sets the horizontal position. |
+| `change y by (10)` / `set y to (0)` | stack | Adjusts or sets the vertical position. |
+| `if on edge, bounce` | stack | Reverses direction when the sprite touches the stage edge. |
+| `set rotation style (left-right)` | stack | Menu: `left-right`, `don't rotate`, `all around`. |
+| `x position` / `y position` | reporter | Current coordinates. |
+| `direction` | reporter | Current direction in degrees. |
 
-## Turning and direction
+`go to`, `glide to`, and `point towards` list every other sprite by name, so a sprite can follow a target without knowing its position.
 
-- **turn right `15` degrees** / **turn left `15` degrees** rotates the sprite.
-- **point in direction `90`** faces a compass direction (90 is right, 0 is up, -90 is left, 180 is down).
-- **point towards `mouse-pointer` / sprite** faces a target.
-- **if on edge, bounce** reverses direction when the sprite hits the edge of the stage.
-- **set rotation style `left-right` / `don't rotate` / `all around`** controls how the sprite visually rotates.
+## Examples
 
-## Reporters
+**Arrow-key movement.** Wrap four `if <key ... pressed?>` checks in a `forever` loop, each one running `change x by (5)` or `change y by (5)`. This moves on both axes without changing the sprite's direction.
 
-- **x position** reports the current x coordinate.
-- **y position** reports the current y coordinate.
-- **direction** reports the current direction in degrees.
+**Smooth camera follow.** In a `forever` loop, `glide (0.2) secs to (Player)` keeps a camera sprite near a moving target while smoothing out sudden jumps.
 
-## Bilup and TurboWarp extras
-
-These motion blocks are not in stock Scratch:
-
-- **point towards x: `0` y: `0`** faces a specific coordinate instead of picking a target from a menu.
-- **point towards x: `0` y: `0` from x: `0` y: `0`** faces from one coordinate toward another.
-
-See [Bilup extras](/blocks/bilup-extras) for the full list of added blocks.
+**Aiming without a target.** `point towards x: (MouseX) y: (MouseY)` takes two sensing reporters, so a turret can aim at the pointer even though the pointer is not a sprite. The `from` variant aims one sprite at another sprite's coordinates without changing which sprite owns the script.
 
 ## See also
 
-- [The stage](/editor/stage)
+- [The stage](/editor/stage) for stage size and coordinates
 - [Sprites](/editor/sprites)
-- [Sensing blocks](/blocks/sensing) for reading positions of other sprites
+- [Sensing blocks](/blocks/sensing) for reading another sprite's position
+- [Bilup extras](/blocks/bilup-extras)

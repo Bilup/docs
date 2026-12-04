@@ -94,7 +94,7 @@ That is the complete extension.
 1. Load it unsandboxed in the editor (from `http://localhost:8000/` or with the "run without sandbox" option; see [Unsandboxed extensions](/building-extensions/unsandboxed)).
 2. Use `square of (5)` and confirm it reports `25`.
 3. Feed it inputs of different kinds: a literal, a variable, and a nested reporter like `square of ((3 + 2))`. All should work, because `input.number` compiles whatever expression the input produces.
-4. Check the fallback: put a `square of` reporter on the stage as a monitor (click its checkbox). Monitors run uncompiled, so this exercises the `square(args)` method. The value should match.
+4. Check the fallback: put a `square of` reporter on the stage as a monitor (click its checkbox) and confirm the value is `25`. Monitors run through the same compiler, so this only proves the compiled path works. To exercise `square(args)`, open the editor settings, turn on **Disable Compiler**, and run the block again. Both results must match; turn the compiler back on afterwards.
 
 Keep the fallback and the compiled version in lockstep. If they can disagree, projects will behave differently depending on whether the compiler is on, which is a confusing bug to chase.
 

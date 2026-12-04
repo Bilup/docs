@@ -3,26 +3,58 @@ title: Workspace bookmarks
 sidebar_position: 14
 ---
 
-Workspace bookmarks save a spot in the block [workspace](/editor/workspace) so you can jump back to it instantly. A bookmark records where you were looking (which sprite, the zoom level, and the scroll position), which makes moving around a big project much faster than scrolling to find a script again.
+A workspace bookmark records a place in the block [workspace](/editor/workspace): the sprite, the zoom level, and the scroll position. Click it later to return to that view instead of scrolling through a large project.
+
+Bookmarks belong to the project. Bilup stores them in a comment on the stage, so they travel inside the `.sb3` and come back when the project is opened again.
 
 ## The Bookmarks menu
 
-Bookmarks are managed from the **Bookmarks** menu in the [menu bar](/editor/menu-bar). It contains a search box, an **Add Current Position** item, the list of bookmarks, and Export / Import / Clear all at the bottom. Each bookmark row shows its name and saved date, with buttons to rename (the pencil) and delete (the trash).
+Open the **Bookmarks** menu in the [menu bar](/editor/menu-bar). It contains:
 
-## Adding and using bookmarks
+- A **Search bookmarks...** field.
+- **Add Current Position**.
+- The bookmark list, grouped by category.
+- **Export**, **Import**, and **Clear all** at the bottom.
 
-- **Add**: choose **Add Current Position**, or press `Ctrl+Alt+T`. This saves the current sprite, zoom, and scroll position under a name.
-- **Switch**: click a bookmark to return to exactly that view. The editor selects the saved sprite and restores its zoom and scroll offset.
-- **Shortcuts**: `Ctrl+Alt+1` through `Ctrl+Alt+9` switch to the first nine bookmarks; `Ctrl+Alt+0` switches to the tenth.
+Each bookmark row shows its name and saved date. The pencil button renames it; the trash button deletes it.
+
+## Adding and switching
+
+**Add Current Position** saves the current sprite, zoom, and scroll offset. Bilup asks for a name, then for a category. The default category is **General**; type a new name to create a category or use an existing one. A project can hold up to 20 bookmarks.
+
+To switch, click a bookmark. The editor selects the saved sprite and restores the zoom and scroll position. The first ten bookmarks also have keyboard shortcuts:
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+Alt+T` | Add a bookmark at the current position. |
+| `Ctrl+Alt+1` to `Ctrl+Alt+9` | Switch to the first through ninth bookmark. |
+| `Ctrl+Alt+0` | Switch to the tenth bookmark. |
+
+The shortcuts are ignored while you are typing in a text field.
+
+A bookmark stores a view, not a copy of the script. If you edit or delete the blocks at that position, the bookmark stays in the list and still returns to the same sprite, zoom, and scroll offset. It does not restore earlier code.
 
 ## Categories
 
-Bookmarks can be grouped into **categories** (the default is "General"). Category headers can be collapsed and expanded, which keeps the list manageable when a project has many bookmarks.
+Categories keep a long list manageable. Category headers appear in the menu and can be collapsed or expanded. A collapsed category stays collapsed for the project.
+
+The category prompt lists existing categories so you can reuse a name, but you can also type a new one. Empty categories are kept in the project data.
+
+## Search
+
+Type in **Search bookmarks...** to filter by bookmark name or category. If nothing matches, the menu shows **No matching bookmarks**. Clearing the field restores the full list.
 
 ## Export, import, and storage
 
-- **Export** downloads your bookmarks as a JSON file; **Import** merges a file back in without creating duplicates.
-- Bookmarks are **stored inside the project**, so they travel with the `.sb3` and reappear when the project is reloaded. They are per-project.
+**Export** downloads the bookmark list, its categories, and the collapsed state as a JSON file. **Import** reads a file back and merges it:
+
+- Two bookmarks are considered duplicates when they have the same name and the same saved view.
+- Duplicate entries are skipped rather than added twice.
+- Categories from the file are added to the project.
+
+**Clear all** removes every bookmark after confirmation.
+
+Because bookmarks are stored in the project, they are shared with anyone who opens the `.sb3`, including the category structure. If you do not want to share your navigation layout, clear the bookmarks before saving or exporting a copy.
 
 ## See also
 

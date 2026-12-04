@@ -31,19 +31,21 @@ import GUI, {
 } from 'scratch-gui';
 ```
 
-- `GUI` (default export): the top-level editor component (`containers/gui.jsx`).
-- `AppStateHOC`: a higher-order component that wraps `GUI` with the Redux store, the locale
-  provider, and error boundaries. Wrap your root component with it so the GUI has the state it
-  needs.
+- `GUI` (default export): the top-level editor component (`containers/gui.jsx`), already
+  connected to the store and wrapped in the top-level error boundary.
+- `AppStateHOC`: a higher-order component that creates the Redux store and wraps your component
+  in `Provider` and the connected `IntlProvider`. It takes an optional second argument,
+  `localesOnly`, that provides locale state alone. It also reads the `isPlayerOnly`,
+  `isFullScreen`, `isEmbedded` and `showTelemetryModal` props to build the initial state.
 - `setAppElement`: re-exported from `react-modal`; call it with your app's root element so modals
   attach correctly for accessibility.
 - `guiReducers`, `guiInitialState`, `guiMiddleware`: the Redux reducer map (`locales`,
-  `scratchGui`, `scratchPaint`), the initial state, and the middleware. Use these if you build the
-  store yourself instead of relying on `AppStateHOC`.
+  `scratchGui`, `scratchPaint`), the initial state, and the middleware. Use these if you build
+  the store yourself instead of relying on `AppStateHOC`.
 - `localesInitialState`, `initLocale`: locale state and a helper to set the active locale on a
   state object.
-- `initPlayer`, `initFullScreen`, `initEmbedded`: helpers that mutate an initial state to start in
-  player-only, full-screen, or embedded mode.
+- `initPlayer`, `initFullScreen`, `initEmbedded`: helpers that adjust an initial state to start
+  in player-only, full-screen, or embedded mode.
 - `setPlayer(isPlayerOnly)`, `setFullScreen(isFullScreen)`: Redux action creators to switch modes
   at runtime.
 - `remixProject`: Redux action creator that puts the project into a remixed state.
@@ -65,33 +67,41 @@ ReactDOM.render(<WrappedGUI />, appTarget);
 
 ## Player only
 
-Pass `isPlayerOnly` (and optionally full-screen) through props, or start from a player initial
-state:
+`AppStateHOC` turns those props into initial state, and dispatches the matching action when they
+change after mount. Start in player mode like this:
 
 ```jsx
-import GUI, {AppStateHOC, initPlayer, guiInitialState} from 'scratch-gui';
+import React from 'react';
+import ReactDOM from 'react-dom';
+import GUI, {AppStateHOC} from 'scratch-gui';
 
 const WrappedGUI = AppStateHOC(GUI);
-const initialState = initPlayer(guiInitialState);
 
-<WrappedGUI isPlayerOnly initialState={initialState} projectId="0" />
+ReactDOM.render(<WrappedGUI isPlayerOnly projectId="0" />, document.getElementById('app'));
 ```
+
+`GUI` also takes `assetHost`, `cloudHost`, `projectHost`, `projectId`, `projectTitle`,
+`isScratchDesktop`, `activeTabIndex`, `customShortcuts`, and the `onVmInit`, `onProjectLoaded`,
+`onUpdateProjectId`, `onStorageInit` callbacks.
 
 ## Getting at the VM
 
-The `GUI` component creates and owns a [`VirtualMachine`](/api-reference/vm-api). In a running
-build it is exposed on `window.vm` (set by `src/lib/components/vm-manager-hoc.jsx`), and the
-Redux store is on `window.ReduxStore` (see `src/lib/components/app-state-hoc.jsx`). Inside the
-GUI's Redux state, the VM lives at `state.scratchGui.vm`. You can also pass your own `vm` instance
-in as a prop.
+The editor's VM is created once in `scratch-gui/src/reducers/vm.js` and stored in Redux as
+`state.scratchGui.vm`; you do not pass one in. That module also attaches the storage layer, sets
+compatibility mode, and applies Bilup's locale fix so extension blocks are translated.
+
+In a running build the VM is exposed on `window.vm`, set by
+`src/lib/components/vm-manager-hoc.jsx` when the manager mounts with an uninitialised VM. The
+Redux store is on `window.ReduxStore`, set by `src/lib/components/app-state-hoc.jsx`. See the
+[overview](/api-reference/overview) for using those from the console.
 
 ## Advanced
 
-`AppStateHOC` composes several providers so the rest of the tree can assume they exist; if you
-skip it you must supply the Redux store (built from `guiReducers` / `guiMiddleware`), the locale
-data, and a modal root yourself. The `initEmbedded` / `initPlayer` / `initFullScreen` helpers only
-adjust the initial Redux state; switching modes after mount uses the `setPlayer` and
-`setFullScreen` actions.
+`AppStateHOC` composes the providers so the rest of the tree can assume they exist; if you skip
+it you must supply the Redux store (built from `guiReducers` / `guiMiddleware`), the locale data,
+and a modal root yourself. The `initEmbedded` / `initPlayer` / `initFullScreen` helpers only
+adjust the initial state; switching modes after mount uses the `setPlayer` and `setFullScreen`
+actions.
 
 ## See also
 

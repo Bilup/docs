@@ -5,23 +5,22 @@ sidebar_position: 4
 
 # 容器模式
 
-容器是将展示[组件](/internals/components)连接到 Redux store 和虚拟机的层。容器选择组件需要的状态、绑定它应该分发的 action creator，并用那些作为 props 渲染组件。本页描述该模式并展示一个真实容器是如何编写的。
+容器是把展示[组件](/internals/components)连接到 Redux store 和虚拟机的层。容器选取组件需要的状态，绑定它该派发的 action creator，并把这些作为 props 渲染给组件。本页描述这个模式，并用真实容器做例子。
 
 ## 容器为什么存在
 
-展示组件把一切作为 props 接收，对 Redux 一无所知。这使它们可复用、可测试，但必须有东西给它们正确的 props。那个东西就是容器。它位于 `src/containers/`，每个连接的组件一个文件，是使用 `react-redux` 的 `connect` 的地方。
+展示组件把一切当作 props 接收，对 Redux 一无所知。这让它们可复用、可测试，但总得有东西喂给它们正确的 props。那个东西就是容器。它待在 `src/containers/` 里，每个已连接组件一个文件，`react-redux` 的 `connect` 就在这里使用。
 
-这个拆分的回报：您可以更改状态的存储方式而不触及组件，并且只需用不同的容器包裹或直接传递 props，就可以用不同的数据（编辑器、播放器、测试）渲染同一个组件。
+这个拆分让你不改组件就能改变状态的存储方式，也能通过不同的包装，用不同数据（编辑器、播放器、测试）渲染同一个组件。
 
-## 最小容器
+## 一个最小容器
 
-`src/containers/turbo-mode.jsx` 是一个简洁的例子。它从 store 读取涡轮状态，暴露一个调用 VM 的切换，并将两者交给其子元素：
+`src/containers/turbo-mode.jsx` 是个紧凑的例子。它从 store 读取 turbo 状态，暴露一个调用 VM 的切换函数，并把两者交给它的子节点：
 
 ```js
 import {connect} from 'react-redux';
 
 class TurboMode extends React.Component {
-    // ...
     toggleTurboMode () {
         this.props.vm.setTurboMode(!this.props.turboMode);
     }
@@ -38,20 +37,34 @@ const mapStateToProps = state => ({
 
 export default connect(
     mapStateToProps,
-    () => ({}) // 省略 dispatch prop
+    () => ({}) // omit dispatch prop
 )(TurboMode);
 ```
 
 两个要素：
 
-- **`mapStateToProps`** 选择状态切片。编辑器状态从 `state.scratchGui.<slice>` 读取；这里读取 VM 实例和涡轮标志。它在每次 store 更改时运行，组件在其选中的 props 更改时重新渲染。
-- **`mapDispatchToProps`**（`connect` 的第二个参数）将 action creator 绑定到 `dispatch`。没有要分发的东西时，它返回一个空对象，如上。
+- **`mapStateToProps`** 选取状态切片。编辑器状态的读取形式是 `state.scratchGui.<slice>`。它在每次 store 变化时运行，容器在选中的 props 变化时重新渲染。
+- **`mapDispatchToProps`**（`connect` 的第二个参数）把 action creator 绑定到 `dispatch`。没有东西要派发时，它返回空对象，如上所示。
 
-注意 VM 像任何其他值一样从状态读取。它是保存在 `vm` 切片中的稳定对象引用，因此容器用 `state.scratchGui.vm` 到达它，而不是导入单例。
+注意 VM 和其他值一样是从状态里读出来的。它是保存在 `vm` 切片里的稳定对象引用，所以容器用 `state.scratchGui.vm` 拿到它，而不是导入单例。
 
-## 在更大的容器中选择和分发
+## 在更大的容器里选取和派发
 
-顶层容器 `src/containers/gui.jsx` 展示了完整形态。它的 `mapStateToProps` 从状态派生许多 props，通常将嵌套切片展平为组件可以直接使用的简单布尔值：
+`src/containers/controls.jsx` 展示了常见的分工：容器实现点击处理函数、调用 VM，并映射组件要显示的运行时标志。
+
+```js
+handleGreenFlagClick (e) {
+    e.preventDefault();
+    if (!this.props.isStarted) {
+        this.props.vm.start();
+    }
+    this.props.vm.greenFlag();
+}
+```
+
+它的 `mapStateToProps` 读取 `vmStatus` 和 `tw`，`render` 把普通回调传给 `ControlsComponent`。组件永远看不到 `dispatch`。
+
+顶层容器 `src/containers/gui.jsx` 从状态派生出许多 props，常把嵌套切片压成布尔值：
 
 ```js
 const mapStateToProps = state => ({
@@ -64,7 +77,7 @@ const mapStateToProps = state => ({
 });
 ```
 
-它的 `mapDispatchToProps` 绑定从 reducer 导入的 action creator：
+它的 `mapDispatchToProps` 包装导入的 action creator，好让组件收到普通回调：
 
 ```js
 const mapDispatchToProps = dispatch => ({
@@ -74,15 +87,35 @@ const mapDispatchToProps = dispatch => ({
 });
 ```
 
-模式总是一样的：从它的 reducer 文件导入 action creator，包裹它使组件得到普通的回调 prop。
+模式总是一样的：从拥有该切片的 reducer 里导入 action creator，包装它，把回调传下去。
 
-## 选择器与 reducer 共存
+## 选择器和 reducer 放在一起
 
-不是到处读取原始状态形状，一些切片导出选择器函数，使派生逻辑存在于一个地方。例如 `gui.jsx` 从 `project-state` reducer 导入 `getIsError` 和 `getIsShowingProject` 并在 `mapStateToProps` 内部使用它们。Action creator 以相同方式从拥有该切片的 reducer 导出。reducer、action creator 和选择器如何组织的详情请参阅[状态管理](/internals/state)。
+与其到处读取原始状态形状，reducer 文件导出选择器函数，好让派生逻辑只待在一个地方。`gui.jsx` 从 `src/reducers/project-state.js` 导入 `getIsError` 和 `getIsShowingProject`，并用 `state.scratchGui.projectState.loadingState` 调用它们。action creator 也以同样方式从拥有该切片的 reducer 导出。完整列表见[状态管理](/internals/state)。
 
-## 作为高阶组件的容器
+## 容器作为高阶组件
 
-一些容器不是 `connect` 包装，而是添加行为并传递其余部分的高阶组件。编辑器的顶层组件是通过在连接的 `GUI` 周围组合几个这样的组件（本地化、主题、VM 桥、项目获取和保存）构建的。该组合在[架构](/internals/architecture)中描述。上面的 `TurboMode` 是一个相关想法：一个渲染 prop 容器，为您给它的任何子函数提供回调和状态。
+有些容器不是简单的 `connect` 包装。`src/containers/blocks.jsx` 在自己的类外面组合了几个包装：
+
+```js
+export default injectIntl(errorBoundaryHOC('Blocks')(
+    connect(
+        mapStateToProps,
+        mapDispatchToProps
+    )(LoadScratchBlocksHOC(Blocks))
+));
+```
+
+每个包装加一种行为：翻译、错误边界、积木库的懒加载。编辑器的顶层组件也是这样构建的，本地化、主题、项目拉取和 VM 桥都组合在已连接 GUI 外面。这一组合在[架构](/internals/architecture)中描述。
+
+上面的 `TurboMode` 是一个相关思路：渲染 prop 容器，把回调和状态提供给你给的任意子函数，而不是渲染一个固定组件。
+
+## 实用规则
+
+- 从 `state.scratchGui.vm` 读取 VM；不要创建第二个实例。
+- 派生值放在 `mapStateToProps` 里，不要放在组件状态里，除非那个值纯粹是本地布局。
+- 组件只需要静态 props 时，不要为它加容器；直接导入组件。
+- 记住 `mapStateToProps` 在每次派发时都会运行。store 已经用 `redux-throttle` 对高频更新做了节流（见[状态管理](/internals/state)），所以让选择器保持轻量。
 
 ## 另请参阅
 

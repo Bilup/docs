@@ -10,46 +10,65 @@ slug: /packager/special-cloud-behaviors
 This is a [Bilup Packager](/packager/overview) option.
 :::
 
-"Special cloud behaviors" is an option (off by default) that gives specially named [cloud variables](/advanced/cloud-variables) special powers, so a packaged project can interact with the page it runs on. It is based on the [same feature in HTMLifier](https://github.com/SheepTester/htmlifier/wiki/Special-cloud-behaviours), and you enable it in the packager's "Cloud variables" section.
+Special cloud behaviors give a few reserved [cloud variable](/advanced/cloud-variables) names a
+meaning outside the project: they read the page, navigate, set the username, or run code. The
+feature follows the same idea as HTMLifier. Turn it on with
+`cloudVariables.specialCloudBehaviors` in the packager's Cloud variables section.
 
-To use one, create a normal cloud variable with the exact name listed below. For example, for `☁ url`, make a cloud variable named `url`.
+To use one, create a normal cloud variable with the exact name in the table. The `☁` prefix is part
+of the name; for `☁ url`, the variable is literally named `☁ url`.
 
-Enabling special cloud behaviors overrides normal cloud handling for these names, so a variable like `☁ username` is never stored locally or synced to other players.
+Enabling the option routes each reserved name to the packager's provider instead of the network and
+local-storage providers. Those names are therefore never synced or stored, and they do not count
+as normal cloud traffic.
 
 ## Read-only
 
-### ☁ url
-Set to the page's current URL. Writing to it does nothing.
-
-### ☁ pasted
-When the user pastes text onto the page (for example with Ctrl+V), the pasted text is placed here.
+| Name | Value |
+| --- | --- |
+| `☁ url` | The page URL, written once when the project starts. Writing to it does nothing. |
+| `☁ pasted` | Text the user pastes onto the page (`paste` event). |
 
 ## Actions
 
-### ☁ redirect
-Set it to a URL and the current tab navigates there.
+| Name | Effect when set |
+| --- | --- |
+| `☁ redirect` | Navigate the current tab to the value |
+| `☁ open link` | Open the value in a new tab |
+| `☁ username` | Change the name returned by the Sensing `username` block |
+| `☁ set clipboard` | Copy the value to the clipboard |
+| `☁ room id` | Change the project ID used for cloud sync |
 
-### ☁ open link
-Set it to a URL to open that URL in a new tab. Browser popup blockers may prevent this.
+Details that matter in practice:
 
-### ☁ username
-Changing it changes the value returned by the `username` block in the Sensing category.
-
-### ☁ set clipboard
-Changing it tries to copy the text to the user's clipboard. Not always permitted by the browser.
-
-### ☁ room id
-Changing it changes the project ID used to sync cloud variables. If the original ID is `1234` and you set `☁ room id` to `xyz`, the sync ID becomes `1234-xyz`. Set it back to an empty string to restore the original. Only players sharing a room ID sync with each other, which makes it an easy server selector without extra variables. Reconnecting can take a few seconds. This does not affect locally stored cloud variables.
+- Both navigation variables accept only `http:`, `https:`, `data:`, `file:`, and `mailto:` URLs.
+  Anything else is ignored. A `data:` URL opens in a new tab, because browsers block top-level
+  navigation to `data:`. A `mailto:` URL opens in the current tab, because opening it in a new tab
+  leaves an empty tab behind.
+- `☁ open link` uses `window.open`, so a popup blocker can silently drop it. Trigger it from a
+  click or key press in the project if the browser is strict.
+- `☁ set clipboard` calls `navigator.clipboard.writeText`. Clipboard writes need permission and a
+  secure context; failures are not reported back to the project.
+- `☁ room id` builds the new sync ID as `<original project id>-<value>`. Setting it to an empty
+  string restores the original ID. Only players with the same resulting ID see each other, which
+  makes it a room selector without extra variables. Reconnecting takes a moment, and locally stored
+  cloud values are unaffected.
 
 ## Running code
 
 ### ☁ eval
 
 :::warning
-This requires the separate "Unsafe special cloud behaviors" option. Unsafe behaviors let the packaged project run arbitrary code outside the normal project sandbox. Depending on what you package for, that can give the project full control over the computer it runs on, including installing malware. Leave it off unless you trust the project and actually use this feature.
+`☁ eval` requires the separate **unsafe** option
+(`cloudVariables.unsafeCloudBehaviors`). Unsafe behaviors run arbitrary JavaScript outside the
+project sandbox. Depending on the environment, that gives a project full control of the machine,
+including installing malware. Leave it off unless you trust the project and need the feature.
 :::
 
-Set `☁ eval` and its value is run as JavaScript. The result is written to `☁ eval output`, or the error to `☁ eval error`. If the code returns a [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise), the resolved value or rejection error is written to those variables when it settles. Setting `☁ eval` returns immediately, so the output variables may not update on the same frame.
+Setting `☁ eval` runs the value as JavaScript with `eval`. The result is written to `☁ eval output`;
+an exception or rejection is written to `☁ eval error`. Non-primitive results are converted to a
+string. If the code returns a Promise, the settled value or rejection is written when it settles, so
+the output may not appear on the same frame.
 
 ## See also
 

@@ -5,73 +5,97 @@ sidebar_position: 6
 
 # Deploying
 
-Bilup's editor is a static site. A production build is a folder of HTML, JavaScript, and assets that can be served by any static host. This page covers how to build that folder and publish it, which is what you need if you run your own instance of the editor.
-
-You do not need this to contribute changes. It matters only when you want to host a build yourself.
+The editor is a static site. A production build is a folder of HTML, JavaScript, and assets that can be served by any static host. This page covers how that folder is produced, how Bilup publishes it, and how this docs site is built. It matters if you run your own instance; contributing to the code does not require it.
 
 ## Build output
 
-A production build of scratch-gui is produced by:
+From `scratch-gui`:
 
 ```bash
-NODE_ENV=production pnpm run build
+pnpm run build
 ```
 
-This cleans the previous output and runs webpack, writing the deployable site to the `build/` directory. Everything under `build/` is static and self-contained.
+The build is already production mode. It writes:
 
-## The deploy script
+- `build/` with `editor.html`, `index.html`, `player.html`, `fullscreen.html`, `embed.html`, and `addons.html`, plus chunks and assets.
+- `dist/scratch-gui.js`, the UMD library build.
 
-scratch-gui ships a `deploy` script that builds and publishes to a `gh-pages` branch in one step:
+Everything under `build/` is static. The only external dependencies are the APIs the frontend calls.
+
+## The official pipeline
+
+Deployment is wired in `scratch-gui/.github/workflows/CI.yml`. It runs on pushes and pull requests, excluding the `sync-mw`, `web`, and `sync-mw-web` branches.
+
+The build job:
+
+1. Installs pnpm 10 and Node 20.
+2. Configures git to use HTTPS for GitHub dependencies.
+3. Runs `pnpm install` and `pnpm run build`.
+4. Uploads `static/microbit`, `src/generated`, and `build` as artifacts.
+
+On a push to `develop`, a deploy job runs next:
+
+- It commits the built artifacts to a `develop-builds` branch.
+- It checks out the `web` branch (or creates an orphan), clears it, copies the contents of `build/` to the root, restores old JS chunks so in-flight page loads do not break, copies `functions/` to the root, and force-pushes.
+
+The comment in the workflow states that the `web` branch is what `com.bilup.org` is served from, via Cloudflare Pages. That is why `functions/` has to sit at the repository root there: `functions/_middleware.js` and `functions/api` only run from that location.
+
+## The manual deploy script
+
+`scratch-gui` also has a local `deploy` script:
 
 ```bash
 pnpm run deploy
 ```
 
-Under the hood it runs:
+It builds, adds `build/.nojekyll`, copies `functions/` into the build, and uses the `gh-pages` package to push `build/` to a `gh-pages` branch. This is a separate path from CI. Do not expect it to update the `web` branch.
+
+## Routing you must reproduce
+
+One build serves several apps from one set of files. If you host it yourself, keep these rules:
+
+| Request | Serve |
+| --- | --- |
+| `/` | `index.html` (the community bundle redirects to the editor) |
+| `/editor`, `/editor.html` | `editor.html` |
+| `/embed`, `/embed.html` | `embed.html` |
+| `/<id>/embed` | Embed player, or `index.html` which redirects |
+| Client routes such as `/explore`, `/project/:id` | `index.html` |
+
+The dev server applies these rewrites through `historyApiFallback`. The deployed Cloudflare setup uses `functions/_middleware.js`. On another host, configure equivalent rewrites or deep links will 404 on reload.
+
+`functions/_middleware.js` uses `HTMLRewriter`, so it is Cloudflare-specific. The `functions/api` directory holds API proxy handlers for the same environment.
+
+## Hosting the build yourself
+
+Any static host works: a web server, object storage with static hosting, or a CDN. Two details:
+
+- Serve `build/` as the site root, not a subdirectory, unless you also set `ROOT` at build time.
+- Reproduce the routing above. A plain file server needs a fallback to `index.html` for client routes and explicit rules for the HTML entry points.
+
+The editor does not need the community backend to load a project from a file, but sign-in, publishing, comments, and account features call `https://api.bilup.org/api` and `https://api.accounts.bilup.org`. Those services are separate Go deployments; see [Project Structure](/contributing/project-structure).
+
+## This documentation site
+
+The docs site is Docusaurus 3:
 
 ```bash
-NODE_ENV=production pnpm run build && \
-  touch build/.nojekyll && \
-  cp -r functions build/functions && \
-  gh-pages -t -d build -m "Build for <commit hash>"
+cd docs
+npm ci
+npm run build
 ```
 
-In order, that:
+The output is `docs/build/`. `package.json` also has `npm run deploy`, which runs `docusaurus deploy`.
 
-- makes a production build,
-- adds a `.nojekyll` marker so the host does not run Jekyll over the output,
-- copies the `functions/` directory into the build (these are Cloudflare Pages Functions used for routing and dynamic behavior),
-- pushes the whole `build/` directory to the `gh-pages` branch with the `gh-pages` tool.
+GitHub Actions in `docs/.github/workflows/` does not publish the site. It contains:
 
-Committing to your default branch does not deploy anything. Publishing is a deliberate `pnpm run deploy`.
+- `validate.yml`, which runs `npm ci` and `npm run build` on every pull request.
+- `package.yml`, a scheduled job that regenerates `package-lock.json` and commits it.
 
-## Hosting the build
-
-Because the output is static, you can serve it from any static host. The Bilup setup publishes the `gh-pages` branch and points a host at it.
-
-### Cloudflare Pages
-
-The `functions/` directory in the build is written for [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/), so Cloudflare Pages is the intended host. A typical setup:
-
-1. Create a Pages project connected to your fork of `scratch-gui`.
-2. In the project settings, set the production branch to `gh-pages` and enable automatic deployments for it.
-3. Run `pnpm run deploy` locally whenever you want to publish. Cloudflare detects the new commit on `gh-pages` and deploys it.
-
-Because you build locally and push the finished `build/` directory, Cloudflare does not need to run its own build step.
-
-### Other static hosts
-
-Any host that can serve a directory works: GitHub Pages, a plain web server, an object store with static hosting, and so on. Two things to preserve:
-
-- Keep the `.nojekyll` marker (or the host's equivalent) so filenames beginning with an underscore are not stripped.
-- Reproduce the routing. The single build serves several apps from one set of files (`/editor`, `/embed.html`, the community client routes, and the legacy player routes). On Cloudflare Pages the `functions/` directory handles this; on another host you must implement equivalent rewrites, or the client routes will 404 on reload.
-
-## The community backend
-
-The editor build is only the frontend. If you also run the community platform, the backend (bilup-api) is a separate Go service, not part of this static build. It is deployed and run on its own; see [Project Structure](/contributing/project-structure) for what it is. You do not need it to host just the editor.
+So a docs pull request is checked by a real build, and the lockfile is refreshed monthly. Publication itself is not defined in this repository's workflows.
 
 ## See also
 
 - [Building and Running](/contributing/building-running)
 - [Project Structure](/contributing/project-structure)
-- [Contributing](/contributing/guidelines)
+- [Contribution Guidelines](/contributing/guidelines)

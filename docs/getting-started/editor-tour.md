@@ -5,40 +5,38 @@ sidebar_position: 4
 
 # Editor tour
 
-This is a map of the Bilup editor. Each region links to its full reference page. For an overview of how the regions fit together, see [Editor interface](/editor/interface).
+This is a map of the Bilup editor. Each region links to its reference page. For how the regions fit together, see [Editor interface](/editor/interface).
 
-The editor is laid out in three columns under a top bar:
-
-- the **menu bar** across the top,
-- the **blocks palette** and **workspace** on the left and center (on the Code tab),
-- the **stage** and **sprite pane** on the right.
+The window is built around a menu bar, three editing tabs, and a stage column on the right.
 
 ## Menu bar
 
-The bar across the top holds the **File** and **Edit** menus, the project title, the **Settings** menu, and, when you are signed in, your account and notifications. From here you create, save, load, package, and publish projects, and reach addons, restore points, git, and the tutorial.
+The bar across the top holds the **File**, **Edit**, **Mode**, **Tools**, and **Bookmarks** menus, plus a **Settings** button and the project title. The **Mode** menu appears only during the April Fools period, offering normal and Caturday modes. On the right are save status, a collaboration presence indicator, and your account or a sign-in prompt.
 
-- File and Edit menus, saving, publishing, and packaging: [Menu bar](/editor/menu-bar)
-- The editor's own preferences: [Settings](/editor/settings)
+- Menus and their items: [Menu bar](/editor/menu-bar)
+- Editor preferences: [Settings](/editor/settings)
 
-## The three editor tabs
+## The three editing tabs
 
-Above the blocks palette are three tabs that switch what the left and center columns show:
+At the top left of the editing area, three tabs switch what the panel shows:
 
-- **Code** shows the blocks palette and workspace (described below).
-- **Costumes** shows the paint editor for the selected sprite's costumes (or **Backdrops** when the stage is selected). See [Costumes](/editor/costumes).
-- **Sounds** shows the sound editor. See [Sounds](/editor/sounds).
+- **Code**: the [blocks palette](/editor/blocks-palette) and the [workspace](/editor/workspace).
+- **Costumes**, labelled **Backdrops** when the stage is selected: the paint editor. See [Costumes](/editor/costumes).
+- **Sounds**: the sound editor. See [Sounds](/editor/sounds).
 
-## Blocks palette
+The stage, sprite pane, and menu bar stay in place while you switch tabs.
 
-On the Code tab, the left column lists every block, grouped by category (Motion, Looks, Sound, Events, Control, Sensing, Operators, Variables, My Blocks) with extensions below. Drag blocks from here into the workspace.
+## Block palette
 
-- The palette itself: [Blocks palette](/editor/blocks-palette)
+The palette lists blocks by category, from top to bottom: **Motion**, **Looks**, **Sound**, **Events**, **Control**, **Sensing**, **Operators**, **Strings**, **Variables**, and **My Blocks**. Extension categories are added at the bottom once loaded, for example **Bilup Blocks**, **Addons**, or the category of a gallery extension.
+
+- The palette and its search: [Blocks palette](/editor/blocks-palette)
 - What each category does: [Blocks overview](/blocks/overview)
 - Adding extension blocks: [Extensions overview](/extensions/overview)
 
 ## Workspace
 
-The center area is where you assemble scripts by snapping blocks together. It supports right-click menus, comments, and cleanup, plus Bilup's own tools for finding and organizing code.
+The center area is where scripts are assembled. Blocks snap together, comments attach to blocks, and right-click menus offer duplicate and delete. Bilup adds a find bar for jumping to blocks and variables, workspace bookmarks for saving camera positions, and custom reporters for blocks that return a value.
 
 - The workspace itself: [Workspace](/editor/workspace)
 - Jump to any block or variable: [Find bar](/editor/find-bar)
@@ -47,40 +45,46 @@ The center area is where you assemble scripts by snapping blocks together. It su
 
 ## Stage
 
-The top right is the stage, where the project runs, with the green flag and stop sign above it. Below the stage is the **stage selector** for choosing and editing the backdrop.
+The stage is on the right, with its controls above it:
+
+- **Green flag** starts the project; **stop** halts every script.
+- **Pause** and **frame step** buttons can be shown beside them. Both are enabled in [settings](/editor/settings), and frame step advances one frame while the project is paused.
+- Stage-size buttons switch between hidden, small, large, and full layouts, and the fullscreen button plays the project without the editor around it.
 
 - The stage and its controls: [Stage](/editor/stage)
-- Run limits and rendering options: [Custom stage size](/advanced/custom-stage-size) and [Custom FPS](/advanced/custom-fps)
+- Changing the stage dimensions: [Custom stage size](/advanced/custom-stage-size)
+- Changing the frame rate: [Custom FPS](/advanced/custom-fps)
 
 ## Sprite pane
 
-Under the stage on the right is the list of sprites, with the sprite info controls (name, position, size, visibility) above it and the add-sprite button in the corner.
+Below the stage is the sprite list, with the selected sprite's name, position, size, direction, and visibility above it. The round add-sprite button at the bottom right of the pane opens the sprite library, surprise, paint, and upload options.
 
 - Managing sprites: [Sprites](/editor/sprites)
-- Reusing sprites, costumes, sounds, and scripts across projects: [Backpack](/editor/backpack)
 
-## Variables and data
+## Backpack
 
-Variables and lists are created from the **Variables** category in the palette and shown as monitors on the stage. Bilup adds a manager for working with many of them at once.
+The backpack is a collapsible bar along the bottom of the editor. Open it to drag sprites, costumes, sounds, and scripts between projects. It is tied to your account rather than to a single project, so its items stay available across sessions.
 
-- Working with variables and lists: [Variables](/editor/variables)
-- Bulk editing and inspection: [Variable manager](/editor/variable-manager)
+- Reusing assets across projects: [Backpack](/editor/backpack)
 
-## Bilup tools
+## Bottom-right controls
 
-These are features Bilup adds beyond the standard editor, reached from the menus and settings:
+Two small control groups sit at the bottom right. In the workspace, the zoom controls zoom in, zoom out, and reset the view. In the sprite pane, the add-sprite button opens the add-sprite menu. Both are covered by [Workspace](/editor/workspace) and [Sprites](/editor/sprites).
 
-- Optional editor and player features: [Addons](/editor/addons)
-- Color schemes and dark mode: [Themes](/editor/themes)
-- Step through a running project: [Debugger](/editor/debugger)
-- Autosave and manual snapshots: [Restore points](/editor/restore-points)
-- Version control: [Git](/editor/git)
-- Work on a project together in real time: [Collaboration](/editor/collaboration)
-- Build a standalone version: [Packaging](/editor/packaging)
-- Rebind editor controls: [Shortcuts](/editor/shortcuts)
+## Tools menu
+
+The **Tools** menu collects Bilup's larger tools:
+
+- **Git**: version control, including repositories on git.bilup.org. See [Git](/editor/git).
+- **Terminal**: an advanced, experimental terminal.
+- **Live Collaboration**: host or join a shared editing room. See [Collaboration](/editor/collaboration).
+- **Debugger** and **Variable Manager**: inspect execution and bulk-edit variables. See [Debugger](/editor/debugger) and [Variable manager](/editor/variable-manager).
+- **Project Assets Manager**, **Simple Project Analyzer**, **Performance Profiler**, and **ToDo**: inspect assets, check a project for problems, profile performance, and keep a task list. These are addons; see [Addons](/editor/addons).
+- **Add Extension** and **Manage Extensions**: load, import, and review extensions. See [Extensions overview](/extensions/overview).
 
 ## See also
 
 - [Editor interface](/editor/interface)
 - [Quick start](/getting-started/quick-start)
+- [Themes](/editor/themes) and [Shortcuts](/editor/shortcuts)
 - [Project management](/editor/project-management)

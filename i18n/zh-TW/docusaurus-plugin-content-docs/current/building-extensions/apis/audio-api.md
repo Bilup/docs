@@ -1,80 +1,81 @@
 ---
-title: 音訊 API
+title: Audio API
 sidebar_position: 4
 ---
 
-# 音訊 API
+# Audio API
 
-Bilup 透過 scratch-audio 引擎播放聲音。[非沙箱擴充功能](/building-extensions/unsandboxed)在 `util.runtime.audioEngine` 存取它（等價於 `Scratch.vm.runtime.audioEngine`）。
+Bilup 透過 scratch-audio 引擎播放音效。[非沙箱擴充功能](/building-extensions/unsandboxed)透過 `util.runtime.audioEngine` 存取它（等價於 `Scratch.vm.runtime.audioEngine`）。
 
-引擎建構在瀏覽器的 [Web Audio API](https://developer.mozilla.org/zh-CN/docs/Web/API/Web_Audio_API) 之上。在某些瀏覽器（特別是移動 Safari）上，音訊上下文在使用者與頁面互動之前保持掛起狀態。
+該引擎建立在瀏覽器的 [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) 之上。在某些瀏覽器上（尤其是行動版 Safari），音訊上下文會一直懸置，直到使用者與頁面互動。
 
 ```js
 playSomething(args, util) {
   const audioEngine = util.runtime.audioEngine;
-  if (!audioEngine) return; // 無頭或未就緒
+  if (!audioEngine) return; // headless or not ready
   // ...
 }
 ```
 
 ## AudioEngine
 
-| 成員 | 描述 |
+| 成員 | 說明 |
 |:--|:--|
-| `audioEngine.currentTime` | 音訊時間線中的當前位置（秒）。 |
-| `audioEngine.inputNode` | 所有內容連線進去的主 `GainNode`。 |
-| `audioEngine.EFFECT_NAMES` | 支援的效果名：`{ pitch: 'pitch', pan: 'pan' }`。 |
-| `audioEngine.decodeSoundPlayer(sound)` | 將音訊資料解碼為 `SoundPlayer`。返回 Promise。`sound` 是 `{ data: ArrayBuffer }`。 |
-| `audioEngine.createEffectChain()` | 建立用於音調/平衡處理的 `EffectChain`。 |
-| `audioEngine.createBank()` | 建立 `SoundBank`（角色管理自己聲音的方式）。 |
-| `audioEngine.getLoudness()` | 當前麥克風響度，0 到 100。第一次呼叫請求麥克風許可權。 |
+| `audioEngine.currentTime` | 音訊時間軸上的目前位置（秒）。 |
+| `audioEngine.inputNode` | 所有內容都連接到的主 `GainNode`。 |
+| `audioEngine.EFFECT_NAMES` | 支援的特效名稱：`{ pitch: 'pitch', pan: 'pan' }`。 |
+| `audioEngine.decodeSoundPlayer(sound)` | 把音訊資料解碼為 `SoundPlayer`。傳回一個 Promise。`sound` 是 `{ data: ArrayBuffer }`。 |
+| `audioEngine.createEffectChain()` | 建立用於音高/聲道處理的 `EffectChain`。 |
+| `audioEngine.createBank()` | 建立 `SoundBank`（角色管理自己音效的方式）。 |
+| `audioEngine.getLoudness()` | 目前麥克風響度，0 到 100。首次呼叫會請求麥克風許可權。 |
 
 ## SoundPlayer
 
-由 `decodeSoundPlayer` 建立。播放一個聲音。
+由 `decodeSoundPlayer` 建立。播放一個音效。
 
 ```js
 const player = await audioEngine.decodeSoundPlayer({ data: arrayBuffer });
-player.connect(audioEngine); // 路由到輸出
+player.connect(audioEngine); // route to output
 player.play();
-player.once('stop', () => { /* 完成 */ });
-player.stop(); // 帶短淡出停止
+player.once('stop', () => { /* finished */ });
+player.stop(); // stops with a short fade
 ```
 
-| 成員 | 描述 |
+| 成員 | 說明 |
 |:--|:--|
 | `player.play()` | 開始播放。 |
-| `player.stop()` | 帶短淡出停止。 |
-| `player.stopImmediately()` | 無淡出停止。 |
-| `player.connect(target)` | 路由到引擎或效果鏈。 |
-| `player.isPlaying` | 當前是否正在播放。 |
+| `player.stop()` | 以短暫淡出停止。 |
+| `player.stopImmediately()` | 停止，不做淡出。 |
+| `player.connect(target)` | 接入引擎或特效鏈。 |
+| `player.isPlaying` | 目前是否正在播放。 |
 | `player.on('play' / 'stop', fn)` | 播放事件。 |
-| `player.dispose()` | 完成後釋放資源。 |
+| `player.dispose()` | 用完後釋放資源。 |
 
 ## EffectChain
 
-對透過它的任何內容應用音調和平衡。只有兩種效果；音量是聲音播放器的屬性，不是這裡的效果。
+對經過它的任何內容套用特效。鏈攜帶 `pitch`、`pan` 和 `volume`；`audioEngine.EFFECT_NAMES` 只宣告前兩個，但 `chain.set('volume', ...)` 的運作方式相同。
 
 ```js
 const chain = audioEngine.createEffectChain();
-chain.set('pitch', 120); // +1 個八度（10 個單位 = 1 個半音）
-chain.set('pan', -100);  // 完全左
+chain.set('pitch', 120); // +1 octave (10 units = 1 semitone)
+chain.set('pan', -100);  // full left
 
 player.connect(chain);
 chain.connect(audioEngine);
 ```
 
-| 成員 | 描述 |
+| 成員 | 說明 |
 |:--|:--|
-| `chain.set('pitch', value)` | 音調，每個半音 10 個單位。 |
-| `chain.set('pan', value)` | 平衡，從 -100（左）到 100（右）。 |
-| `chain.clear()` | 重置效果。 |
-| `chain.connect(target)` | 路由到引擎或另一個節點。 |
+| `chain.set('pitch', value)` | 音高，以每半音 10 為單位。 |
+| `chain.set('pan', value)` | 聲道，從 -100（左）到 100（右）。 |
+| `chain.set('volume', value)` | 以百分比表示的音量，`100` 表示不變。 |
+| `chain.clear()` | 重設特效。 |
+| `chain.connect(target)` | 接入引擎或另一個節點。 |
 | `chain.dispose()` | 釋放資源。 |
 
-## 播放角色自己的聲音
+## 播放角色自己的音效
 
-每個角色在 `util.target.sprite.soundBank` 有一個聲音庫，它以該角色的效果播放聲音：
+每個角色在 `util.target.sprite.soundBank` 處有一個音效庫，它會套用該角色的特效來播放音效：
 
 ```js
 playFirstSound(args, util) {
@@ -92,14 +93,14 @@ playFirstSound(args, util) {
 getMic(args, util) {
   const audioEngine = util.runtime.audioEngine;
   try {
-    return audioEngine.getLoudness(); // 0 到 100
+    return audioEngine.getLoudness(); // 0 to 100
   } catch (e) {
-    return 0; // 許可權被拒絕或沒有麥克風
+    return 0; // permission denied or no microphone
   }
 }
 ```
 
-## 另請參閱
+## 另見
 
 - [VM API](/building-extensions/apis/vm-api)
 - [Scratch 物件 API](/building-extensions/apis/scratch-api)

@@ -3,59 +3,98 @@ title: Settings
 sidebar_position: 16
 ---
 
-The **Settings** button in the [menu bar](/editor/menu-bar) opens the settings window. It controls how the editor looks and how your projects run. Settings are organised into a sidebar of pages, grouped into General, Appearance, Tools, and Advanced. Every row has a **?** button that reveals a short explanation, and many link out to fuller documentation.
+The **Settings** button in the [menu bar](/editor/menu-bar) opens the settings window. It controls the editor's look, runtime behaviour, and tools.
+
+The sidebar has a search box and pages grouped into **General**, **Appearance**, **Tools**, and **Advanced**. The desktop app adds a **Desktop** group. Most rows have a **?** button with an explanation.
+
+## Finding a setting
+
+Type in **Search settings** to filter the page list. The search matches page names and extra keywords, so `fps` finds General. If nothing matches, the sidebar shows **No settings match**. Press `Enter` to open the first result.
 
 ## General
 
-**General** holds the settings most people reach for, under three headers:
+### Featured
 
-- **Featured**:
-  - **60 FPS** runs scripts 60 times a second instead of 30. An inline link lets you pick any [custom framerate](/advanced/custom-fps).
-  - **Interpolation** smooths sprite motion between frames. See [interpolation](/advanced/interpolation).
-  - **High Quality Pen** renders pen at higher resolution. See [high quality pen](/advanced/high-quality-pen).
-  - **Warp Timer** stops long or infinite loops from freezing the project. See [warp timer](/advanced/warp-timer).
-- **Remove Limits**: **Infinite Clones**, **Remove Fencing**, and **Remove Miscellaneous Limits** lift Scratch's built-in caps. See [removing limits](/advanced/remove-limits), [infinite clones](/advanced/infinite-clones), and [remove fencing](/advanced/remove-fencing).
-- **Danger Zone**: set a [custom stage size](/advanced/custom-stage-size), and **Store settings in project** so your chosen options (and optionally your theme) are re-applied whenever the project loads.
+| Setting | What it does |
+| --- | --- |
+| **60 FPS (Custom FPS)** | Runs scripts 60 times per second instead of 30. Most projects do not behave correctly at 60 FPS. The help text links to a field for other framerates. |
+| **Interpolation** | Smooths sprite motion. Avoid it for 3D, raytracers, pen-heavy, or slow projects. |
+| **High Quality Pen** | Raises pen resolution and reduces coordinate rounding. |
+| **Warp Timer** | Detects stuck loops and keeps the tab responsive. It is on by default in the editor only. |
 
-**Language** sets the editor's language. **Keyboard Shortcuts** opens the rebindable [shortcut manager](/editor/shortcuts).
+### Remove Limits
+
+| Setting | What it does |
+| --- | --- |
+| **Infinite Clones** | Removes the 300-clone limit. |
+| **Remove Fencing** | Lets sprites leave the stage, resize freely, and touch offscreen. |
+| **Remove Miscellaneous Limits** | Removes sound-effect and pen-size limits. |
+| **Disable Compiler** | Turning it on makes scripts update immediately while editing. Normally leave it off. |
+| **Disable Cloud Variables** | Keeps cloud variables but stops them connecting until turned off. |
+
+### Cloud Service
+
+**Cloud Variable Server** sets the server for cloud variables. The URL must start with `ws://` or `wss://`.
+
+### Danger Zone
+
+| Setting | What it does |
+| --- | --- |
+| **Custom Stage Size** | Replaces 480×360. Each side accepts 0 to 1024; 640×360 gives a widescreen stage. |
+| **Store settings in project** | Applies the selected settings when the project loads. Warp Timer and Disable Compiler are not stored. |
+| **Store theme in project** | Also saves the current theme with the project. |
+
+## Editor
+
+| Section | Settings |
+| --- | --- |
+| **Stage** | **Show Pause Button**, **Show Frame Step Button**, **Square Stage Corners**. `Alt+X` (`Option+X` on macOS) also pauses. |
+| **Block Palette** | **Hide Extension Button**, **Hide Extendable Operator Arrows**, **Unclip Block Palette**, **Vanilla Compatible Blocks Only**. |
+| **Interface** | **Hide Delete Button**, **Hide Backpack**. |
 
 ## Appearance
 
-- **Theme** chooses block colours and links to your Bilup account settings, where the overall light/dark theme and accent colour live. See [themes](/editor/themes).
-- **Wallpaper** sets a background image for the editor, with opacity, darkness, and a grid toggle.
-- **Fonts** sets a custom editor font.
-- **Editor** collects interface toggles under three headers:
-  - **Stage**: **Show Pause Button** and **Show Frame Step Button** (see the [debugger](/editor/debugger)), and **Square Stage Corners**.
-  - **Block Palette**: **Hide Extension Button**, **Hide Extendable Operator Arrows**, **Unclip Block Palette**, and **Vanilla Compatible Blocks Only** (hides blocks vanilla Scratch cannot run).
-  - **Interface**: **Hide Delete Button** and **Hide Backpack**.
-- **Styles** picks the look of the tabs and window chrome (tab style, tab looks, and window style).
-- **Menu Bar** lets you reorder, hide, and align the items in the [menu bar](/editor/menu-bar).
-- **Loading Screen** customises the project loading screen.
+| Page | What it controls |
+| --- | --- |
+| **Theme** | Light, Dark, or Midnight, the accent colour, and menu bar colours. See [Themes](/editor/themes). |
+| **Custom themes** | Saved looks and gradient themes, with import and export. |
+| **Styles** | **Tab Style** (MistWarp, TurboWarp, ScratchBox), **Tab Looks** (Default, Icon Only, Text Only), **Window Style** (MistWarp, macOS, Windows 10). |
+| **Menu Bar** | **Layout** sets left or middle alignment and the left/right zones. **Menu Items** toggles menu labels, block, costume and sound counts, complexity score, and media recorder. |
+| **Blocks** | Block colours: Original, High Contrast, or Dark (Beta), plus Cat Hat Blocks and a link to block-colour addon settings. |
+| **Wallpaper** | Background image, opacity, darkness, and grid. |
+| **Fonts** | Editor font, including Google Fonts and recent fonts. |
+| **Frosted Glass** | The translucent theme and its settings. |
+| **Editor** | The Stage, Block Palette, and Interface switches above. |
+| **Loading Screen** | Block animation, title, progress bar, details, GitHub link, and quotes. |
 
 ## Tools
 
-- **Version Control** sets your commit author name and email, the default branch name, and whether to commit automatically on save. See [git](/editor/git).
-- **Variable Manager** configures the [variable manager](/editor/variable-manager): default view, live updates, and display limits.
-- **Debugger** holds the [debugger](/editor/debugger) toggles: highlight running blocks, and various logging options.
-- **Bilup Accounts** controls whether your Bilup editing activity shows on your Bilup Accounts profile.
+| Page | Options |
+| --- | --- |
+| **Autosave** | **Enable autosave** (off by default), interval 1–60 minutes (default 5), notifications, and **Only autosave changed projects**. |
+| **Debugger** | **Highlight running blocks**, **Clear logs on green flag**, **Log green flag clicks**, **Log clone creation**, **Log when the clone limit is exceeded**, **Log broadcasts**, and **Animated graphs**. See [The debugger](/editor/debugger). |
+| **Version Control** | **Author name**, **Author email**, and **Default branch name** (default `main`). See [Git version control](/editor/git). |
+| **Variable Manager** | Default view (All, Variables, Lists, Cloud), live update, update interval, and display limits. |
 
-On the desktop app a **Desktop** page adds app-level options (update channel, microphone and camera, hardware acceleration, and more).
+## Experimental
 
-## Advanced
+- **Real Layer Indexes** stores layer order without limiting layers to the number of drawables.
+- **Case Sensitive Lists** treats `a` and `A` differently, which can speed up list-heavy projects.
+- **Enable Stage Resize** lets you drag the stage panel to resize it.
+- **Window Animation** adds fade and scale animations to windows.
+- **Block Lazy Loading** renders only blocks near the visible workspace.
+- **Embed Git Repository on Save** packs the Fractch tree and `.git` into the `.sb3`. Leave it off for a plain file.
 
-The **Experimental** page holds settings that are still being tested:
+## Language and desktop
 
-- **Real Layer Indexes** changes how sprite layer order is stored, removing the limit on the number of layers.
-- **Case Sensitive Lists** makes list values case-sensitive, which can speed up list-heavy projects at the cost of vanilla compatibility. See [variables and lists](/editor/variables).
+**Language** changes the interface language. **Keyboard Shortcuts** opens the [shortcut manager](/editor/shortcuts). The desktop app's **Desktop** page adds update notifications, microphone and camera device choices, background behaviour, and more.
 
-Some runtime behaviour is also covered on dedicated pages: [disabling the compiler](/advanced/disable-compiler) and [cloud variables](/advanced/cloud-variables).
+## Settings, themes, and projects
 
-## Storing settings in a project
-
-Most of these settings apply to the editor for everyone. To make a project always open with specific options (for example a custom stage size or 60 FPS), use **Store settings in project** on the General page. The chosen options, and optionally the theme, are saved into the project and re-applied when it loads.
+Most settings are stored in the browser. **Store settings in project** writes them into the project instead, so other people get the same runtime options. Addon settings are separate and live on the [Addons](/editor/addons) page.
 
 ## See also
 
 - [Themes](/editor/themes) and [addons](/editor/addons)
-- [Custom FPS](/advanced/custom-fps), [custom stage size](/advanced/custom-stage-size), [removing limits](/advanced/remove-limits)
 - [The menu bar](/editor/menu-bar)
+- [Custom FPS](/advanced/custom-fps), [custom stage size](/advanced/custom-stage-size), and [removing limits](/advanced/remove-limits)

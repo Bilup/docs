@@ -5,73 +5,97 @@ sidebar_position: 6
 
 # 部署
 
-Bilup 的编辑器是一个静态站点。生产构建是一个 HTML、JavaScript 和资产文件夹，可以由任何静态主机提供。本页介绍如何构建和发布该文件夹，这是您运行自己的编辑器实例时需要的。
+编辑器是静态站点。生产构建就是一个由 HTML、JavaScript 和资源组成的文件夹，任何静态主机都能提供服务。本页说明这个文件夹如何产生、Bilup 如何发布它，以及本站点如何构建。如果你要运行自己的实例，这些内容与你相关；只贡献代码则不需要。
 
-贡献更改不需要这个。只有当您想自己托管构建时它才重要。
+## 构建产物
 
-## 构建输出
-
-scratch-gui 的生产构建由以下命令产生：
+在 `scratch-gui` 中：
 
 ```bash
-NODE_ENV=production pnpm run build
+pnpm run build
 ```
 
-这会清理之前的输出并运行 webpack，将可部署的站点写入 `build/` 目录。`build/` 下的所有内容都是静态且自包含的。
+构建已经是生产模式。它会写出：
 
-## 部署脚本
+- `build/`，包含 `editor.html`、`index.html`、`player.html`、`fullscreen.html`、`embed.html` 和 `addons.html`，以及分块和资源。
+- `dist/scratch-gui.js`，UMD 库构建。
 
-scratch-gui 附带一个 `deploy` 脚本，一步构建并发布到 `gh-pages` 分支：
+`build/` 下的一切都是静态的。唯一的外部依赖是前端调用的 API。
+
+## 官方流水线
+
+部署配置在 `scratch-gui/.github/workflows/CI.yml`。它在推送和拉取请求上运行，但排除 `sync-mw`、`web` 和 `sync-mw-web` 分支。
+
+构建任务：
+
+1. 安装 pnpm 10 和 Node 20。
+2. 配置 git 对 GitHub 依赖使用 HTTPS。
+3. 运行 `pnpm install` 和 `pnpm run build`。
+4. 把 `static/microbit`、`src/generated` 和 `build` 作为 artifact 上传。
+
+在推送到 `develop` 时，随后会运行一个部署任务：
+
+- 它把构建产物提交到一个 `develop-builds` 分支。
+- 它检出 `web` 分支（或创建一个孤立分支），清空它，把 `build/` 的内容复制到根目录，保留旧的 JS 分块以免正在进行的页面加载中断，把 `functions/` 复制到根目录，然后强制推送。
+
+工作流中的注释说明，`com.bilup.org` 就是通过 Cloudflare Pages 从 `web` 分支提供的。这就是 `functions/` 必须放在那里的仓库根目录的原因：`functions/_middleware.js` 和 `functions/api` 只能从那个位置运行。
+
+## 手动部署脚本
+
+`scratch-gui` 还有一个本地 `deploy` 脚本：
 
 ```bash
 pnpm run deploy
 ```
 
-在底层它运行：
+它构建、添加 `build/.nojekyll`、把 `functions/` 复制进构建产物，并使用 `gh-pages` 包把 `build/` 推送到一个 `gh-pages` 分支。这与 CI 是两条不同的路径。不要指望它更新 `web` 分支。
+
+## 你必须复现的路由
+
+一次构建用一套文件服务多个应用。如果你自己托管，请保留这些规则：
+
+| 请求 | 提供 |
+| --- | --- |
+| `/` | `index.html`（社区包会重定向到编辑器） |
+| `/editor`、`/editor.html` | `editor.html` |
+| `/embed`、`/embed.html` | `embed.html` |
+| `/<id>/embed` | 嵌入播放器，或会重定向的 `index.html` |
+| `/explore`、`/project/:id` 这类客户端路由 | `index.html` |
+
+开发服务器通过 `historyApiFallback` 应用这些重写。部署的 Cloudflare 配置使用 `functions/_middleware.js`。在其他主机上，请配置等效的重写，否则刷新时深链接会 404。
+
+`functions/_middleware.js` 使用 `HTMLRewriter`，所以它只适用于 Cloudflare。`functions/api` 目录存放同一环境的 API 代理处理器。
+
+## 自己托管构建
+
+任何静态主机都可以：Web 服务器、带静态托管的对象存储，或 CDN。两个细节：
+
+- 把 `build/` 作为站点根目录提供，而不是子目录，除非你在构建时也设置了 `ROOT`。
+- 复现上面的路由。纯文件服务器需要为客户端路由回退到 `index.html`，并为 HTML 入口配置明确的规则。
+
+编辑器从文件加载项目不需要社区后端，但登录、发布、评论和账户功能会调用 `https://api.bilup.org/api` 和 `https://api.accounts.bilup.org`。这些服务是独立的 Go 部署；见[项目结构](/contributing/project-structure)。
+
+## 本站点
+
+文档站点是 Docusaurus 3：
 
 ```bash
-NODE_ENV=production pnpm run build && \
-  touch build/.nojekyll && \
-  cp -r functions build/functions && \
-  gh-pages -t -d build -m "Build for <commit hash>"
+cd docs
+npm ci
+npm run build
 ```
 
-按顺序，它：
+输出是 `docs/build/`。`package.json` 里还有 `npm run deploy`，它运行 `docusaurus deploy`。
 
-- 做一次生产构建，
-- 添加 `.nojekyll` 标记，让主机不在输出上运行 Jekyll，
-- 将 `functions/` 目录复制到构建中（这些是用于路由和动态行为的 Cloudflare Pages Functions），
-- 用 `gh-pages` 工具将整个 `build/` 目录推送到 `gh-pages` 分支。
+`docs/.github/workflows/` 中的 GitHub Actions 不发布站点。它包含：
 
-提交到默认分支不会部署任何东西。发布是刻意的 `pnpm run deploy`。
+- `validate.yml`，在每个拉取请求上运行 `npm ci` 和 `npm run build`。
+- `package.yml`，一个定时任务，重新生成 `package-lock.json` 并提交它。
 
-## 托管构建
-
-因为输出是静态的，您可以从任何静态主机提供它。Bilup 的设置发布 `gh-pages` 分支并将主机指向它。
-
-### Cloudflare Pages
-
-构建中的 `functions/` 目录是为 [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/) 编写的，因此 Cloudflare Pages 是预期的主机。典型设置：
-
-1. 创建一个连接到您的 `scratch-gui` fork 的 Pages 项目。
-2. 在项目设置中，将生产分支设置为 `gh-pages` 并为其启用自动部署。
-3. 每当您想发布时在本地运行 `pnpm run deploy`。Cloudflare 检测 `gh-pages` 上的新提交并部署它。
-
-因为您在本地构建并推送完成的 `build/` 目录，Cloudflare 不需要运行自己的构建步骤。
-
-### 其他静态主机
-
-任何可以提供目录的主机都可以：GitHub Pages、普通 Web 服务器、带静态托管的对象存储等。要保留两件事：
-
-- 保留 `.nojekyll` 标记（或主机的等价物），使以下划线开头的文件名不被剥离。
-- 复现路由。同一个构建从一组文件提供多个应用（`/editor`、`/embed.html`、社区客户端路由和遗留播放器路由）。在 Cloudflare Pages 上 `functions/` 目录处理此问题；在另一个主机上您必须实现等价的重写，否则客户端路由会在重新加载时 404。
-
-## 社区后端
-
-编辑器构建只是前端。如果您也运行社区平台，后端（bilup-api）是一个单独的 Go 服务，不是这个静态构建的一部分。它单独部署和运行；它是什么请参阅[项目结构](/contributing/project-structure)。仅托管编辑器不需要它。
+所以文档拉取请求会被一次真实构建检查，lockfile 每月刷新。发布本身没有在这个仓库的工作流中定义。
 
 ## 另请参阅
 
 - [构建与运行](/contributing/building-running)
 - [项目结构](/contributing/project-structure)
-- [贡献](/contributing/guidelines)
+- [贡献指南](/contributing/guidelines)

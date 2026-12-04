@@ -47,22 +47,23 @@ Keep a matching `unpatch` if your extension can be disabled, and store the origi
 
 ## Replacing a block's visuals
 
-Bilup renders blocks as SVG through Blockly. An unsandboxed extension can find its own blocks in the workspace DOM and replace their contents, for example to show an image instead of text. The "Image Blocks" extension does this.
+Bilup renders blocks as SVG through Blockly. An unsandboxed extension can reach Blockly's main workspace, find its own blocks and replace the contents of their SVG group, for example to show an image instead of text. The "Image Blocks" extension does this.
 
-The idea: give the block empty (or near-empty) text, then, whenever the workspace changes, find the block's `<g>` element by category and opcode and rewrite its contents.
+The idea: give the block empty (or near-empty) text, then, whenever the workspace changes, look up the blocks whose type is your full opcode and rewrite the contents of their `<g>` element. `window.Blockly.getMainWorkspace()` is the editor's workspace; `getAllBlocks()` returns every rendered block, and `getSvgRoot()` gives its `<g>` element.
 
 ```js
 function injectVisuals() {
-  const workspace = document.querySelector('g.blocklyWorkspace');
+  const workspace = window.Blockly && window.Blockly.getMainWorkspace();
   if (!workspace) return;
-  workspace.querySelectorAll('g[data-category="Image Blocks"]').forEach((g) => {
-    const block = vm.runtime.getEditingTarget()?.blocks.getBlock(g.dataset.id);
-    if (block && block.opcode === 'imageBlocks_cat' && !g.querySelector('svg#custom')) {
-      g.innerHTML = `<svg id="custom" width="92" height="92" viewBox="0,0,92,92">
-        <image href="https://example.com/cat.png" height="92" width="92" />
-      </svg><!--rotationCenter:46:46-->`;
-    }
-  });
+
+  for (const blockSvg of workspace.getAllBlocks()) {
+    if (blockSvg.type !== 'imageBlocks_cat') continue; // full opcode: <id>_<opcode>
+    const g = blockSvg.getSvgRoot();
+    if (!g || g.querySelector('svg#custom')) continue;
+    g.innerHTML = `<svg id="custom" width="92" height="92" viewBox="0,0,92,92">
+      <image href="https://example.com/cat.png" height="92" width="92" />
+    </svg><!--rotationCenter:46:46-->`;
+  }
 }
 
 vm.runtime.on('PROJECT_CHANGED', injectVisuals);

@@ -12,8 +12,8 @@ This page covers the practical workflow for getting a change into Bilup: where t
 Bilup is spread across several repositories under the [Bilup organization on GitHub](https://github.com/Bilup). The ones you are most likely to touch:
 
 - [scratch-gui](https://github.com/Bilup/scratch-gui) is the editor and the community site. Most UI work happens here.
-- [scratch-vm](https://github.com/Bilup/scratch-vm) runs projects and holds the block definitions and the compiler.
-- [scratch-blocks](https://github.com/Bilup/scratch-blocks), [scratch-render](https://github.com/Bilup/scratch-render), [scratch-paint](https://github.com/Bilup/scratch-paint), and [scratch-audio](https://github.com/Bilup/scratch-audio) are the other engine packages.
+- [scratch-vm](https://github.com/Bilup/scratch-vm) runs projects and holds the block definitions and the compiler. The audio engine it plays sound through comes from the `scratch-audio` package in its dependencies, not from a checkout of its own.
+- [scratch-blocks](https://github.com/Bilup/scratch-blocks), [scratch-render](https://github.com/Bilup/scratch-render), and [scratch-paint](https://github.com/Bilup/scratch-paint) are the other engine packages.
 
 See [Project Structure](/contributing/project-structure) for what each package does.
 
@@ -27,10 +27,10 @@ From `scratch-gui`:
 
 ```bash
 pnpm install
-pnpm run link   # pnpm link ../scratch-vm ../scratch-blocks ../scratch-render ../scratch-paint
+pnpm run link   # runs: npm link scratch-vm scratch-blocks scratch-render scratch-paint
 ```
 
-If a later `pnpm install` ever resets the links, run `pnpm run link` again. `pnpm run reinstall` wipes `node_modules` and the lockfile, reinstalls, and re-links in one step.
+`link` shells out to `npm link` with the package names, so it expects the sibling checkouts to be named exactly that way. If a later install ever resets the links, run `pnpm run link` again. `pnpm run reinstall` wipes `node_modules` and the lockfile, reinstalls, and re-links in one step.
 
 A consequence worth remembering: because the links are by relative path, your directory layout is part of the build. Keep the checkouts named and placed as siblings.
 
@@ -42,8 +42,9 @@ Run the linter before you commit:
 
 ```bash
 pnpm run lint   # eslint check
-pnpm run fmt    # eslint --fix
 ```
+
+scratch-vm and scratch-gui both use `npm run lint` for the same check; scratch-vm also has `npm run fix-js`, which runs `eslint-auto-fix` and fixes what it can automatically.
 
 Two conventions the linter does not catch, but which are hard project rules across every repository:
 
@@ -71,7 +72,7 @@ Run the relevant test suite before opening a pull request. scratch-gui and scrat
 
 ## Licensing
 
-Bilup inherits TurboWarp's and Scratch's licensing. TurboWarp's modifications to Scratch are under the GNU General Public License v3.0, and the original Scratch BSD license is retained where required. By contributing you agree your changes are released under the same terms. The bundled addons come from the [Scratch Addons](https://scratchaddons.com/) project; see [The Addons System](/internals/addons-system).
+Bilup inherits TurboWarp's and Scratch's licensing. The license is per repository: `scratch-gui` is GPL-3.0, `scratch-vm` is MPL-2.0, and the original Scratch BSD license is retained where required. By contributing you agree your changes are released under the same terms. The bundled addons come from the [Scratch Addons](https://scratchaddons.com/) project; see [The Addons System](/internals/addons-system).
 
 ## See also
 
