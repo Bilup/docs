@@ -43,7 +43,7 @@ sidebar_position: 8
 
 積木區左下角的 **新增擴充功能（Add Extension）** 開啟[擴充功能庫](/extensions/overview)。新增擴充功能會把它的分類附加到積木區底部。需要硬體的擴充功能還會新增一個用於連線裝置的狀態按鈕，基於攝影機的擴充功能在第一次執行時會請求權限。
 
-該庫還提供 **自訂擴充功能（Custom Extension）**、**自訂擴充功能畫廊（Custom Extension Gallery）** 和 `gallery` 項目，後者從編輯器內部開啟 Bilup 擴充功能畫廊。畫廊擴充功能由社群貢獻，並以非沙箱方式載入，因此載入前該庫會顯示警告。畫廊目錄在 [extensions.bilup.org](https://extensions.bilup.org/) 列出目前擴充功能。
+該庫還提供 **自訂擴充功能（Custom Extension）**、**自訂擴充功能庫（Custom Extension Gallery）** 和 `gallery` 項目，後者從編輯器內部開啟 Bilup 擴充功能庫。擴充功能庫中的擴充功能由社群貢獻，並以非沙箱方式載入，因此載入前該庫會顯示警告。擴充功能庫目錄在 [extensions.bilup.org](https://extensions.bilup.org/) 列出目前擴充功能。
 
 被標記為與 Scratch 不相容的擴充功能，包括 Bilup 積木和補丁，在載入前會顯示提示，並且不會在 scratch.mit.edu 上執行。
 

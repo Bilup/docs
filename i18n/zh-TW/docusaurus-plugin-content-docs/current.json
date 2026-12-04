@@ -19,6 +19,10 @@
     "message": "擴充功能",
     "description": "The label for category 'Extensions' in sidebar 'tutorialSidebar'"
   },
+  "sidebar.tutorialSidebar.category.Writing Extensions": {
+    "message": "編寫擴充功能",
+    "description": "The label for category 'Writing Extensions' in sidebar 'tutorialSidebar'"
+  },
   "sidebar.tutorialSidebar.category.Advanced Features": {
     "message": "進階功能",
     "description": "The label for category 'Advanced Features' in sidebar 'tutorialSidebar'"

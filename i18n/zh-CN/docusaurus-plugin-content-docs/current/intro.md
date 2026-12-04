@@ -55,7 +55,7 @@ Bilup 是基于 TurboWarp 构建的 Scratch 修改版。它保留 Scratch 编辑
 - [Bilup 编辑器与社区](https://com.bilup.org/)
 - [打包器](https://packager.bilup.org/)
 - [桌面应用](https://desktop.bilup.org/)
-- [扩展画廊](https://extensions.bilup.org/)
+- [扩展库](https://extensions.bilup.org/)
 - [官方网站](https://www.bilup.org/)
 - [GitHub 上的 Bilup](https://github.com/Bilup)
 - [GitHub 上的本文档](https://github.com/Bilup/docs)

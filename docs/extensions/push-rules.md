@@ -93,13 +93,6 @@ A pull request merges when the checks pass and one reviewer approves. Reviewers 
 
 Strongly discouraged: extensions that duplicate an existing one, very niche extensions, extensions whose main purpose is monetisation, and joke extensions. Running project-supplied code through `eval()` or `new Function()` is not allowed. Extensions are maintained indefinitely, so a broken release breaks real projects; read [Maintaining compatibility](/building-extensions/compatibility) before renaming anything.
 
-## AI policy
-
-- No AI-generated images, under any condition.
-- Say which tools you used and how much.
-- Do not submit code that is entirely generated; a human must understand and test every change.
-- Reviewers are volunteers and may weigh AI usage when deciding whether to review.
-
 ## Submitting
 
 1. **Open a pull request** against [Bilup/extensions](https://github.com/Bilup/extensions). This is the normal path: checks run automatically and review is public.

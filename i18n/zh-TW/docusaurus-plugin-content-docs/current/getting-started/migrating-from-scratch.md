@@ -42,7 +42,7 @@ Bilup 可以開啟和儲存 Scratch 專案，但反過來只對停留在 Scratch
 - **Bilup 積木或補丁。** 這兩個擴充功能都是內建的，並標記為與 Scratch 不相容。使用它們積木的專案無法在 scratch.mit.edu 上執行。見 [Bilup 積木](/extensions/bilup-blocks)和[補丁](/extensions/patching)。
 - **自訂回報積木。** Bilup 允許自訂積木用 **return** 積木傳回值。Scratch 的自訂積木只是命令，所以 return 積木和圍繞它的回報積木定義都沒有對應物。見[自訂積木](/editor/custom-blocks)。
 - **自訂舞臺尺寸或自訂影格率。** Scratch 使用固定的 480x360 舞臺和 30 FPS；為其他尺寸或影格率調整過的專案，看起來或玩起來會不一樣。
-- **Scratch 沒有的任何其他積木**，包括畫廊裡的社群擴充功能，以及 [Bilup 額外積木](/blocks/bilup-extras)中列出的額外運算和控制積木。
+- **Scratch 沒有的任何其他積木**，包括擴充功能庫裡的社群擴充功能，以及 [Bilup 額外積木](/blocks/bilup-extras)中列出的額外運算和控制積木。
 - **另一台伺服器上的雲端變數。** Scratch 把雲端變數連接到它自己的雲端服務；Bilup 使用不同的伺服器。見[雲端變數](/advanced/cloud-variables)。
 
 如果專案還必須能在 Scratch 上執行，就只用標準積木和 Scratch 自帶的擴充功能，並在分享前先在那邊測試。

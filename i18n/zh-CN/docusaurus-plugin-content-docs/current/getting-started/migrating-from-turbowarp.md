@@ -18,7 +18,7 @@ Bilup 构建在 TurboWarp 之上，所以编辑器会让你感到熟悉。编译
 | 社区与账户 | 没有内置社区 | Bilup Accounts、发布、关注、评论、钱包、通知 |
 | 版本控制 | 未内置 | 编辑器内 Git，仓库托管在 git.bilup.org |
 | 实时协作 | 未内置 | 带在线状态、光标和聊天的房间 |
-| 扩展 | 扩展库和自定义 URL | 相同，外加 Bilup 扩展画廊 |
+| 扩展 | 扩展库和自定义 URL | 相同，外加 Bilup 扩展库 |
 | 中文本地化 | 编辑器翻译 | 编辑器、文档和桌面端都有简体与繁体中文 |
 | 桌面应用 | 有 | 有，带 Bilup 专属的额外功能 |
 
@@ -40,7 +40,7 @@ Bilup 在项目文件里放了一个 Git 仓库。**工具** 菜单打开版本�
 
 ## 扩展
 
-内置扩展和自定义扩展 URL 仍然保留。在此之上，Bilup 在 [extensions.bilup.org](https://extensions.bilup.org/) 运行一个扩展画廊，可以从编辑器扩展库里的 Bilup 扩展画廊入口进入。画廊扩展由社区贡献，且不运行在沙箱里；编辑器在加载前会提醒你。见[扩展概览](/extensions/overview)。
+内置扩展和自定义扩展 URL 仍然保留。在此之上，Bilup 在 [extensions.bilup.org](https://extensions.bilup.org/) 运行一个扩展库，可以从编辑器扩展库里的 Bilup 扩展库入口进入。扩展库中的扩展由社区贡献，且不运行在沙箱里；编辑器在加载前会提醒你。见[扩展概览](/extensions/overview)。
 
 ## 中文本地化
 

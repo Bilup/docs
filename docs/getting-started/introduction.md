@@ -21,7 +21,6 @@ The editor and the community site are one application at [com.bilup.org](https:/
 - **A packager.** It turns one project into a standalone web page or desktop application. See the [Packager](/packager/overview).
 - **A desktop app.** The same editor with native file handling, multiple windows, an offline library, a built-in packager, and automatic updates. See [Installation](/getting-started/installation).
 - **Editor tools.** A debugger, [restore points](/editor/restore-points) and autosave, a variable manager, a find bar, and workspace bookmarks. The **Tools** menu also holds a **Performance Profiler**, a **Project Assets Manager**, a **Simple Project Analyzer**, and a **ToDo** list. These are addons; see [Addons](/editor/addons).
-- **Bilup Nova.** Optional AI assistance: you connect your own API key from a supported provider, and use it to help edit blocks and generate simple backdrops and sprite appearances. The feature set is described on the [Bilup website](https://www.bilup.org/).
 
 ## Bilup Accounts
 

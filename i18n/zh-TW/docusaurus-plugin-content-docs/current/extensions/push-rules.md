@@ -5,9 +5,9 @@ hide_table_of_contents: true
 
 # 提交擴充功能
 
-[extensions.bilup.org](https://extensions.bilup.org/) 是一個經過篩選的非沙箱擴充功能畫廊，維護在 [Bilup/extensions](https://github.com/Bilup/extensions) 倉庫中。本頁是提交要求的摘要。倉庫裡的 `CONTRIBUTING.md` 才是權威；如果兩者不一致，以倉庫為準。
+[extensions.bilup.org](https://extensions.bilup.org/) 是一個經過篩選的非沙箱擴充功能庫，維護在 [Bilup/extensions](https://github.com/Bilup/extensions) 倉庫中。本頁是提交要求的摘要。倉庫裡的 `CONTRIBUTING.md` 才是權威；如果兩者不一致，以倉庫為準。
 
-剛接觸擴充功能？先從[自訂擴充功能簡介](/building-extensions/introduction)和[非沙箱擴充功能](/building-extensions/unsandboxed)開始。畫廊擴充功能以非沙箱方式執行，所以那一頁上的規則都適用。
+剛接觸擴充功能？先從[自訂擴充功能簡介](/building-extensions/introduction)和[非沙箱擴充功能](/building-extensions/unsandboxed)開始。擴充功能庫中的擴充功能以非沙箱方式執行，所以那一頁上的規則都適用。
 
 ## 檔案放在哪裡
 
@@ -30,9 +30,9 @@ hide_table_of_contents: true
 
 | 欄位 | 必需 | 規則 |
 | --- | --- | --- |
-| `Name` | 是 | 顯示在畫廊和擴充功能庫中；接近 `getInfo()` 返回的 `name` |
+| `Name` | 是 | 顯示在擴充功能庫網站和編輯器擴充功能庫中；接近 `getInfo()` 返回的 `name` |
 | `ID` | 是 | 小寫，並且與 `getInfo()` 返回的 `id` 完全一致 |
-| `Description` | 是 | 顯示在畫廊和擴充功能庫中；以 `.`、`!` 或 `?` 結尾 |
+| `Description` | 是 | 顯示在擴充功能庫網站和編輯器擴充功能庫中；以 `.`、`!` 或 `?` 結尾 |
 | `By` | 否 | 署名你自己；可以重複 |
 | `Original` | 否 | 署名你的作品所基於的那位作者；可以重複 |
 | `License` | 是 | 有效的 SPDX 識別符號，區分大小寫 |
@@ -50,7 +50,7 @@ hide_table_of_contents: true
 
 ## 註冊它
 
-把擴充功能的路徑加到 `extensions/extensions.json`，不要帶 `extensions/` 前綴，也不要帶 `.js`。清單順序就是畫廊順序，所以把相關的擴充功能放在一起。檔案裡允許寫註解。
+把擴充功能的路徑加到 `extensions/extensions.json`，不要帶 `extensions/` 前綴，也不要帶 `.js`。清單順序就是擴充功能庫順序，所以把相關的擴充功能放在一起。檔案裡允許寫註解。
 
 ## 翻譯
 
@@ -59,7 +59,7 @@ hide_table_of_contents: true
 - `translations/extension-metadata.json` —— 名稱和描述。
 - `translations/extension-runtime.json` —— 積木文字、選單和其他執行時字串。
 
-畫廊要求中文（`zh-cn`、`zh-tw`）和英文。英文是程式碼中的 `default`，所以這些 JSON 檔案承載中文字串。
+擴充功能庫要求中文（`zh-cn`、`zh-tw`）和英文。英文是程式碼中的 `default`，所以這些 JSON 檔案承載中文字串。
 
 把每個可翻譯的字串包起來：
 
@@ -92,13 +92,6 @@ npm run format
 ## 會被拒絕的東西
 
 強烈不建議：重複已有功能的擴充功能、非常小眾的擴充功能、主要目的是變現的擴充功能，以及玩笑擴充功能。不允許透過 `eval()` 或 `new Function()` 執行專案提供的程式碼。擴充功能會被無限期維護，所以一個壞掉的發佈就會破壞真實專案；在重新命名任何東西之前，先讀[維護相容性](/building-extensions/compatibility)。
-
-## AI 政策
-
-- 任何情況下都不接受 AI 生成的圖片。
-- 說明你用了哪些工具，用了多少。
-- 不要提交完全由 AI 生成的程式碼；必須有一個人類理解並測試每一處改動。
-- 稽核者是志工，可能在決定是否稽核時考慮 AI 使用情況。
 
 ## 提交
 

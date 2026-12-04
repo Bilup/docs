@@ -17,11 +17,10 @@ Bilup 是基于 TurboWarp 的 Scratch 修改版，而 TurboWarp 本身是 Scratc
 - **完整的中文本地化。** 编辑器界面和这些文档提供简体中文（zh-CN）、繁体中文（zh-TW）以及英文版本。
 - **实时协作。** 多人可以同时编辑同一个项目，带在线状态、光标和聊天。它使用 WebRTC 加信令服务器；默认是公共服务器，连接设置里有一个 **对等端主机（Peer host）** 字段，学校或实验室可以指向自己的服务器。见[实时协作](/editor/collaboration)。
 - **Git 版本控制。** 每个项目都可以自带仓库，包括历史、分支、差异和远程。仓库可以通过 Bilup Accounts Git 托管在 [git.bilup.org](https://git.bilup.org/)，也可以放在任何通用 Git 远程。见[Git](/editor/git)。
-- **一个扩展画廊。** 内置扩展如画笔、音乐和 Bilup 积木，还有来自 [extensions.bilup.org](https://extensions.bilup.org/) 的社区扩展，你可以在编辑器里直接浏览。见[扩展概览](/extensions/overview)。
+- **一个扩展库。** 内置扩展如画笔、音乐和 Bilup 积木，还有来自 [extensions.bilup.org](https://extensions.bilup.org/) 的社区扩展，你可以在编辑器里直接浏览。见[扩展概览](/extensions/overview)。
 - **一个打包器。** 它把一个项目变成独立的网页或桌面应用。见[打包器](/packager/overview)。
 - **一个桌面应用。** 同一个编辑器，带原生文件处理、多窗口、离线库、内置打包器和自动更新。见[安装](/getting-started/installation)。
 - **编辑器工具。** 调试器、[还原点](/editor/restore-points)和自动保存、变量管理器、查找栏，以及工作区书签。**工具（Tools）** 菜单里还有 **性能分析器（Performance Profiler）**、**项目资源管理器（Project Assets Manager）**、**简单项目分析器（Simple Project Analyzer）** 和一个 **待办（ToDo）** 列表。这些是插件；见[插件](/editor/addons)。
-- **Bilup Nova。** 可选的 AI 辅助：你接入自己从受支持服务商取得的 API 密钥，用它协助编辑积木，并生成简单的背景和角色外观。功能集在 [Bilup 官网](https://www.bilup.org/)有介绍。
 
 ## Bilup Accounts
 

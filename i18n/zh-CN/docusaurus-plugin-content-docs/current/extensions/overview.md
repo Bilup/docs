@@ -21,15 +21,15 @@ sidebar_position: 1
 
 扩展保存在项目中，而不是你的浏览器里。保存的项目会记录扩展 ID，对于从 URL 加载的扩展还会记录这些 URL。只要扩展仍然可用，任何打开这个项目的人都会得到相同的分类。
 
-## 内置、画廊与自定义
+## 内置、扩展库与自定义
 
 | 类型 | 来源 | 沙箱 |
 | --- | --- | --- |
 | 内置 | 捆绑在编辑器中；可离线加载 | 作为受信任代码运行 |
-| 画廊 | 从 [extensions.bilup.org](https://extensions.bilup.org/) 实时列出；首次使用时下载 `.js` | 非沙箱，因为画廊是受信任来源 |
+| 扩展库 | 从 [extensions.bilup.org](https://extensions.bilup.org/) 实时列出；首次使用时下载 `.js` | 非沙箱，因为扩展库是受信任来源 |
 | 自定义 | 你提供的 URL、`.js` 文件或粘贴的源码 | 由你选择，但有限制；见[自定义扩展](/extensions/custom-extension) |
 
-库中的 **Bilup 扩展库**卡片会打开画廊网站，你可以在那里浏览、搜索并阅读每个扩展的页面。同一个画廊也能在编辑器内浏览，所以你不必离开项目。**自定义扩展库**条目则不同：它通过指向一个 JSON 索引来添加整个画廊，例如某个学校自己的收藏。
+库中的 **Bilup 扩展库**（Bilup Gallery）卡片会打开扩展库网站，你可以在那里浏览、搜索并阅读每个扩展的页面。同一个扩展库也能在编辑器内浏览，所以你不必离开项目。**自定义扩展库**（Custom Gallery）条目则不同：它通过指向一个 JSON 索引来添加整个扩展库，例如某个学校自己的收藏。
 
 ## 内置列表
 
@@ -38,11 +38,11 @@ sidebar_position: 1
 | [Bilup 积木](/extensions/bilup-blocks) | `tw` | 两个工具积木；与 Scratch 不兼容 |
 | [补丁](/extensions/patching) | `patching` | 运行 JavaScript；与 Scratch 不兼容 |
 | [自定义扩展](/extensions/custom-extension) | `custom_extension` | 从 URL、文件或源码加载扩展 |
-| 自定义扩展库 | `custom_extension_gallery` | 通过 URL 或本地 JSON 文件添加一个画廊 |
+| 自定义扩展库 | `custom_extension_gallery` | 通过 URL 或本地 JSON 文件添加一个扩展库 |
 | [音乐](/extensions/music) | `music` | 乐器、鼓、速度 |
 | [画笔](/extensions/pen) | `pen` | 绘制、盖图章、打印文本 |
 | [视频侦测](/extensions/video-sensing) | `videoSensing` | 摄像头运动 |
-| [人脸感知](/extensions/face-sensing) | `faceSensing` | 从画廊下载；摄像头人脸跟踪 |
+| [人脸感知](/extensions/face-sensing) | `faceSensing` | 从扩展库下载；摄像头人脸跟踪 |
 | [文字朗读](/extensions/text-to-speech) | `text2speech` | 需要互联网 |
 | [翻译](/extensions/translate) | `translate` | 需要互联网 |
 | [Makey Makey](/extensions/makey-makey) | `makeymakey` | 键盘式输入 |
@@ -62,10 +62,10 @@ sidebar_position: 1
 
 ## 与 Scratch 的兼容性
 
-Bilup 积木、补丁、画廊扩展和自定义扩展被标记为与 Scratch 不兼容。在启用其中任何一个之前，Bilup 会让你确认，因为使用它的项目无法上传到 Scratch 网站。
+Bilup 积木、补丁、扩展库中的扩展和自定义扩展被标记为与 Scratch 不兼容。在启用其中任何一个之前，Bilup 会让你确认，因为使用它的项目无法上传到 Scratch 网站。
 
 内置列表中的其他所有扩展都使用与 Scratch 相同的扩展 ID、积木 opcode 和参数名，所以使用它们的项目仍能在 Scratch 中打开。如果你需要这个保证，也请避开[画笔](/extensions/pen)页面上介绍的 Bilup 专有画笔积木。
 
 ## 编写你自己的扩展
 
-扩展用 JavaScript 编写。先从[自定义扩展简介](/building-extensions/introduction)开始，再读[沙箱](/building-extensions/sandbox)和[非沙箱](/building-extensions/unsandboxed)，然后决定你的扩展该怎么加载。要在画廊中发布扩展，请遵循[提交扩展](/extensions/push-rules)。
+扩展用 JavaScript 编写。先从[自定义扩展简介](/building-extensions/introduction)开始，再读[沙箱](/building-extensions/sandbox)和[非沙箱](/building-extensions/unsandboxed)，然后决定你的扩展该怎么加载。想跟着一个从空文件做到合并拉取请求的完整例子走一遍，请看[为扩展库编写扩展](/extensions/writing-extensions/overview)。要在扩展库中发布扩展，请遵循[提交扩展](/extensions/push-rules)。

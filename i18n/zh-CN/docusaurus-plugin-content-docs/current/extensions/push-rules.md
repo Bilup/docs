@@ -5,9 +5,9 @@ hide_table_of_contents: true
 
 # 提交扩展
 
-[extensions.bilup.org](https://extensions.bilup.org/) 是一个经过筛选的非沙箱扩展画廊，维护在 [Bilup/extensions](https://github.com/Bilup/extensions) 仓库中。本页是提交要求的摘要。仓库里的 `CONTRIBUTING.md` 才是权威；如果两者不一致，以仓库为准。
+[extensions.bilup.org](https://extensions.bilup.org/) 是一个经过筛选的非沙箱扩展库，维护在 [Bilup/extensions](https://github.com/Bilup/extensions) 仓库中。本页是提交要求的摘要。仓库里的 `CONTRIBUTING.md` 才是权威；如果两者不一致，以仓库为准。
 
-刚接触扩展？先从[自定义扩展简介](/building-extensions/introduction)和[非沙箱扩展](/building-extensions/unsandboxed)开始。画廊扩展以非沙箱方式运行，所以那一页上的规则都适用。
+刚接触扩展？先从[自定义扩展简介](/building-extensions/introduction)和[非沙箱扩展](/building-extensions/unsandboxed)开始。扩展库中的扩展以非沙箱方式运行，所以那一页上的规则都适用。
 
 ## 文件放在哪里
 
@@ -30,9 +30,9 @@ hide_table_of_contents: true
 
 | 字段 | 必需 | 规则 |
 | --- | --- | --- |
-| `Name` | 是 | 显示在画廊和扩展库中；接近 `getInfo()` 返回的 `name` |
+| `Name` | 是 | 显示在扩展库网站和编辑器扩展库中；接近 `getInfo()` 返回的 `name` |
 | `ID` | 是 | 小写，并且与 `getInfo()` 返回的 `id` 完全一致 |
-| `Description` | 是 | 显示在画廊和扩展库中；以 `.`、`!` 或 `?` 结尾 |
+| `Description` | 是 | 显示在扩展库网站和编辑器扩展库中；以 `.`、`!` 或 `?` 结尾 |
 | `By` | 否 | 署名你自己；可以重复 |
 | `Original` | 否 | 署名你的作品所基于的那位作者；可以重复 |
 | `License` | 是 | 有效的 SPDX 标识符，区分大小写 |
@@ -50,7 +50,7 @@ hide_table_of_contents: true
 
 ## 注册它
 
-把扩展的路径加到 `extensions/extensions.json`，不要带 `extensions/` 前缀，也不要带 `.js`。列表顺序就是画廊顺序，所以把相关的扩展放在一起。文件里允许写注释。
+把扩展的路径加到 `extensions/extensions.json`，不要带 `extensions/` 前缀，也不要带 `.js`。列表顺序就是扩展库顺序，所以把相关的扩展放在一起。文件里允许写注释。
 
 ## 翻译
 
@@ -59,7 +59,7 @@ hide_table_of_contents: true
 - `translations/extension-metadata.json` —— 名称和描述。
 - `translations/extension-runtime.json` —— 积木文字、菜单和其他运行时字符串。
 
-画廊要求中文（`zh-cn`、`zh-tw`）和英文。英文是代码中的 `default`，所以这些 JSON 文件承载中文字符串。
+扩展库要求中文（`zh-cn`、`zh-tw`）和英文。英文是代码中的 `default`，所以这些 JSON 文件承载中文字符串。
 
 把每个可翻译的字符串包起来：
 
@@ -92,13 +92,6 @@ npm run format
 ## 会被拒绝的东西
 
 强烈不建议：重复已有功能的扩展、非常小众的扩展、主要目的是变现的扩展，以及玩笑扩展。不允许通过 `eval()` 或 `new Function()` 运行项目提供的代码。扩展会被无限期维护，所以一个坏掉的发布就会破坏真实项目；在重命名任何东西之前，先读[维护兼容性](/building-extensions/compatibility)。
-
-## AI 政策
-
-- 任何情况下都不接受 AI 生成的图片。
-- 说明你用了哪些工具，用了多少。
-- 不要提交完全由 AI 生成的代码；必须有一个人类理解并测试每一处改动。
-- 审核者是志愿者，可能在决定是否审核时考虑 AI 使用情况。
 
 ## 提交
 

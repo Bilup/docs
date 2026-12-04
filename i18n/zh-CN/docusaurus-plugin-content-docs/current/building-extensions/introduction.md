@@ -21,7 +21,7 @@ sidebar_position: 1
 
 本页只讲**自定义**扩展（沙箱和非沙箱这两类）。内置扩展用的是同一套积木描述格式，但它们被打包进编辑器本体的构建产物里，所以开发它们走的是另一套流程，需要接触 [scratch-vm 源码](/contributing/project-structure)。[沙箱和非沙箱的区别](/building-extensions/sandbox)会在后面介绍。
 
-来自 [extensions.bilup.org](https://extensions.bilup.org/) 的扩展库扩展属于非沙箱自定义扩展，所以这里讲的东西对它们同样适用。
+来自 [extensions.bilup.org](https://extensions.bilup.org/) 的扩展库中的扩展属于非沙箱自定义扩展，所以这里讲的东西对它们同样适用。
 
 ## 兼容性
 

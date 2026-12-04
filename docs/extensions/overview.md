@@ -68,4 +68,4 @@ Everything else in the built-in list uses the same extension ID, block opcodes a
 
 ## Writing your own
 
-Extensions are JavaScript. Start with [Introduction to custom extensions](/building-extensions/introduction), then read [Sandboxed](/building-extensions/sandbox) and [Unsandboxed](/building-extensions/unsandboxed) before choosing how yours should load. To publish one in the gallery, follow [Submitting Extensions](/extensions/push-rules).
+Extensions are JavaScript. Start with [Introduction to custom extensions](/building-extensions/introduction), then read [Sandboxed](/building-extensions/sandbox) and [Unsandboxed](/building-extensions/unsandboxed) before choosing how yours should load. For a single worked example that goes from an empty file to a merged pull request, follow [Writing an extension for the gallery](/extensions/writing-extensions/overview). To publish one in the gallery, follow [Submitting Extensions](/extensions/push-rules).

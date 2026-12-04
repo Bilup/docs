@@ -21,7 +21,7 @@ sidebar_position: 1
 
 本頁只講**自訂**擴充功能（沙箱和非沙箱這兩類）。內建擴充功能用的是同一套積木描述格式，但它們被封裝進編輯器本體的建置產物裡，所以開發它們走的是另一套流程，需要接觸 [scratch-vm 原始碼](/contributing/project-structure)。[沙箱和非沙箱的差別](/building-extensions/sandbox)會在後面介紹。
 
-來自 [extensions.bilup.org](https://extensions.bilup.org/) 的擴充功能庫擴充功能屬於非沙箱自訂擴充功能，所以這裡講的東西對它們同樣適用。
+來自 [extensions.bilup.org](https://extensions.bilup.org/) 的擴充功能庫中的擴充功能屬於非沙箱自訂擴充功能，所以這裡講的東西對它們同樣適用。
 
 ## 相容性
 

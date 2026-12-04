@@ -183,7 +183,7 @@ const message = Scratch.translate({
 }, { name: args.NAME });
 ```
 
-畫廊擴充功能把翻譯的鍵設為 `<extensionID>@<translationsID>`，`Scratch.translate` 會查找 `@` 之後的部分。
+擴充功能庫中的擴充功能把翻譯的鍵設為 `<extensionID>@<translationsID>`，`Scratch.translate` 會查找 `@` 之後的部分。
 
 ## 直接編輯 Blockly
 

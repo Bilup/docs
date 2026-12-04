@@ -43,7 +43,7 @@ sidebar_position: 8
 
 积木区左下角的 **添加扩展（Add Extension）** 打开[扩展库](/extensions/overview)。添加扩展会把它的分类附加到积木区底部。需要硬件的扩展还会添加一个用于连接设备的状态按钮，基于摄像头的扩展在第一次运行时会请求权限。
 
-该库还提供 **自定义扩展（Custom Extension）**、**自定义扩展画廊（Custom Extension Gallery）** 和 `gallery` 条目，后者从编辑器内部打开 Bilup 扩展画廊。画廊扩展由社区贡献，并以非沙盒方式加载，因此加载前该库会显示警告。画廊目录在 [extensions.bilup.org](https://extensions.bilup.org/) 列出当前扩展。
+该库还提供 **自定义扩展（Custom Extension）**、**自定义扩展库（Custom Extension Gallery）** 和 `gallery` 条目，后者从编辑器内部打开 Bilup 扩展库。扩展库中的扩展由社区贡献，并以非沙盒方式加载，因此加载前该库会显示警告。扩展库目录在 [extensions.bilup.org](https://extensions.bilup.org/) 列出当前扩展。
 
 被标记为与 Scratch 不兼容的扩展，包括 Bilup 积木和补丁，在加载前会显示提示，并且不会在 scratch.mit.edu 上运行。
 
